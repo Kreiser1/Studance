@@ -1,8 +1,8 @@
 namespace Studance.Core.Models;
 
-public class AcademicPerformanceSnapshot
+public sealed class AcademicPerformanceSnapshot
 {
-    public int CurrentPoints { get; set; }
+    public required int CurrentPoints { get; set; }
     public int CurrentGrade { get; set; }
     
     public int RetakePoints { get; set; }

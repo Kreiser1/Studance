@@ -1,13 +1,13 @@
 namespace Studance.Core.Models;
 
-public class AttendanceSnapshot
+public sealed class AttendanceSnapshot
 {
-    public Guid Id { get; set; }
+    public required Guid Id { get; set; }
     public DateOnly ReportDate { get; set; }
 
-    public string StudentEmail { get; set; } = string.Empty;
-    public string DisciplineCode { get; set; } = string.Empty;
-    public string Group { get; set; } = string.Empty;
+    public required string StudentEmail { get; set; } = string.Empty;
+    public required string DisciplineCode { get; set; } = string.Empty;
+    public required string Group { get; set; } = string.Empty;
 
     public int CompletedLessonsGroup { get; set; }
 
