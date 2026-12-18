@@ -1,3 +1,8 @@
 <Solution>
   <Project Path="Core/Core.csproj" Id="8f7783ff-9bff-4c08-acf1-e85e6bbdcd04" />
+  <Project Path="Data/Data.csproj" />
+  <Project Path="Documents/Documents.csproj" />
+  <Project Path="Messages/Messages.csproj" />
+  <Project Path="TestingArea/TestingArea.csproj" />
+  <Project Path="UI/UI.csproj" />
 </Solution>
