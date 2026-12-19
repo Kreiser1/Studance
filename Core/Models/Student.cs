@@ -1,4 +1,4 @@
-namespace Core.Models;
+namespace Studance.Core.Models;
 
 public sealed class Student
 {
