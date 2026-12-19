@@ -10,9 +10,9 @@ public class StudentService(IAttendanceDataSource dataSource)
         if (string.IsNullOrWhiteSpace(group))
             throw new ArgumentException("Группа не указана.");
 
-        IReadOnlyList<AttendanceSnapshot> table = await dataSource.GetAllAsync();
+        AttendanceReport table = await dataSource.GetAsync();
 
-        return table
+        return table.Snapshots
             .Where(row => row.Group == group)
             .GroupBy(row => row.StudentEmail)
             .Select(g =>
