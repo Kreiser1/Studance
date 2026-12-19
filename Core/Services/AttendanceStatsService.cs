@@ -4,16 +4,14 @@ using Studance.Core.Models.AttendanceStats;
 
 namespace Studance.Core.Services;
 
-public class AttendanceStatsService(IAttendanceDataSource dataSource)
+public class AttendanceStatsService
 {
-    public async Task<StudentStats> GetByStudentAsync(string email)
+    public StudentStats GetByStudent(AttendanceReport report, string email)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email не указан.");
 
-        IReadOnlyList<AttendanceSnapshot> table = await dataSource.GetAllAsync();
-
-        List<AttendanceSnapshot> studentRecords = table
+        List<AttendanceSnapshot> studentRecords = report.Snapshots
             .Where(row => row.StudentEmail.Equals(email))
             .ToList();
 
@@ -59,6 +57,7 @@ public class AttendanceStatsService(IAttendanceDataSource dataSource)
 
         return new StudentStats
         {
+            ReportDate = report.ReportDate,
             StudentEmail = email,
             Disciplines = disciplines,
 
