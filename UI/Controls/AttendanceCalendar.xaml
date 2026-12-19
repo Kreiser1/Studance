@@ -1,0 +1,241 @@
+﻿<UserControl
+	x:Class="Studance.UI.Controls.AttendanceCalendar"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	d:DesignHeight="550"
+	d:DesignWidth="1000"
+	mc:Ignorable="d">
+
+	<Border
+		Background="White"
+		BorderBrush="#D9DDE2"
+		BorderThickness="1"
+		CornerRadius="6">
+
+		<Grid>
+			<Grid.RowDefinitions>
+				<RowDefinition Height="60" />
+				<RowDefinition Height="38" />
+				<RowDefinition Height="*" />
+			</Grid.RowDefinitions>
+
+			<Grid Margin="22,0">
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<TextBlock
+					Text="{Binding MonthTitle}"
+					FontSize="20"
+					FontWeight="SemiBold"
+					Foreground="#20242B"
+					VerticalAlignment="Center" />
+
+				<TextBlock
+					Grid.Column="1"
+					Text="Дисциплина"
+					Foreground="#545F70"
+					VerticalAlignment="Center"
+					Margin="0,0,12,0" />
+
+				<ComboBox
+					Grid.Column="2"
+					Width="360"
+					Height="34"
+					FontSize="14"
+					MaxDropDownHeight="300"
+					VerticalContentAlignment="Center"
+					Loaded="DisciplineComboBox_Loaded"
+					ItemsSource="{Binding Disciplines}"
+					SelectedItem="{Binding SelectedDiscipline, Mode=TwoWay}">
+
+					<ComboBox.ItemTemplate>
+						<DataTemplate>
+							<TextBlock
+								Text="{Binding}"
+								MaxWidth="300"
+								TextTrimming="CharacterEllipsis"
+								ToolTip="{Binding}" />
+						</DataTemplate>
+					</ComboBox.ItemTemplate>
+				</ComboBox>
+			</Grid>
+
+			<Border
+				Grid.Row="1"
+				Background="#F7F8FA"
+				BorderBrush="#DFE3E8"
+				BorderThickness="0,1">
+
+				<UniformGrid
+					Columns="7"
+					Width="{Binding ActualWidth, ElementName=CalendarDays}"
+					HorizontalAlignment="Left">
+					<UniformGrid.Resources>
+						<Style TargetType="TextBlock">
+							<Setter Property="HorizontalAlignment" Value="Center" />
+							<Setter Property="VerticalAlignment" Value="Center" />
+							<Setter Property="FontWeight" Value="SemiBold" />
+							<Setter Property="Foreground" Value="#545F70" />
+						</Style>
+					</UniformGrid.Resources>
+
+					<TextBlock Text="Пн" />
+					<TextBlock Text="Вт" />
+					<TextBlock Text="Ср" />
+					<TextBlock Text="Чт" />
+					<TextBlock Text="Пт" />
+					<TextBlock Text="Сб" />
+					<TextBlock Text="Вс" />
+				</UniformGrid>
+			</Border>
+
+			<ScrollViewer
+				Grid.Row="2"
+				VerticalScrollBarVisibility="Auto"
+				HorizontalScrollBarVisibility="Disabled">
+
+				<ItemsControl
+					x:Name="CalendarDays"
+					ItemsSource="{Binding Days}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<UniformGrid Columns="7" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<Border
+								BorderBrush="#E5E8EC"
+								BorderThickness="0,0,1,1"
+								Padding="8,6,6,6">
+
+								<Grid>
+									<Grid.RowDefinitions>
+										<RowDefinition Height="Auto" />
+										<RowDefinition Height="*" />
+									</Grid.RowDefinitions>
+									<Border
+										x:Name="DateBackground"
+										Width="32"
+										Height="32"
+										CornerRadius="16"
+										HorizontalAlignment="Left">
+
+										<TextBlock
+											x:Name="DayNumber"
+											Text="{Binding Date.Day}"
+											FontSize="18"
+											Foreground="#20242B"
+											HorizontalAlignment="Center"
+											VerticalAlignment="Center" />
+
+									</Border>
+
+									<StackPanel
+										x:Name="StatisticsPanel"
+										Grid.Row="1"
+										HorizontalAlignment="Left"
+										VerticalAlignment="Bottom"
+										Margin="0,6,0,0">
+
+										<StackPanel.Resources>
+											<Style TargetType="Border">
+												<Setter Property="CornerRadius" Value="3" />
+												<Setter Property="Padding" Value="4,1" />
+												<Setter Property="Margin" Value="0,1" />
+												<Setter Property="HorizontalAlignment" Value="Left" />
+											</Style>
+
+											<Style TargetType="TextBlock">
+												<Setter Property="FontSize" Value="14" />
+												<Setter Property="TextWrapping" Value="Wrap" />
+
+												<Style.Triggers>
+													<DataTrigger
+														Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+														Value="Maximized">
+
+														<Setter Property="FontSize" Value="16" />
+
+													</DataTrigger>
+												</Style.Triggers>
+											</Style>
+										</StackPanel.Resources>
+
+										<Border Background="#E5F1FC">
+											<TextBlock Foreground="#2267A5">
+												<TextBlock.Text>
+													<MultiBinding StringFormat="Был: {0}/{1}">
+														<Binding Path="AttendedLessons" />
+														<Binding Path="TotalLessons" />
+													</MultiBinding>
+												</TextBlock.Text>
+											</TextBlock>
+										</Border>
+
+										<Border x:Name="ExcusedPanel" Background="#FFF4DC">
+											<TextBlock
+												Text="{Binding ExcusedAbsences, StringFormat='УП: {0}'}"
+												Foreground="#98620D" />
+										</Border>
+
+										<Border x:Name="UnexcusedPanel" Background="#FDEBEC">
+											<TextBlock
+												Text="{Binding UnexcusedAbsences, StringFormat='Без причины: {0}'}"
+												Foreground="#B63636" />
+										</Border>
+
+										<Border x:Name="UnmarkedPanel" Background="#EEEEF0">
+											<TextBlock
+												Text="{Binding UnmarkedLessons, StringFormat='Не отмечено: {0}'}"
+												Foreground="#51545A" />
+										</Border>
+
+									</StackPanel>
+								</Grid>
+							</Border>
+
+							<DataTemplate.Triggers>
+								<DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+									<Setter TargetName="DayNumber" Property="Foreground" Value="#A1A8B2" />
+								</DataTrigger>
+
+								<DataTrigger Binding="{Binding IsToday}" Value="True">
+									<Setter TargetName="DateBackground" Property="Background" Value="#2166AD" />
+									<Setter TargetName="DayNumber" Property="Foreground" Value="White" />
+									<Setter TargetName="DayNumber" Property="FontWeight" Value="SemiBold" />
+								</DataTrigger>
+
+								<DataTrigger Binding="{Binding TotalLessons}" Value="{x:Null}">
+									<Setter
+										TargetName="StatisticsPanel"
+										Property="Visibility"
+										Value="Hidden" />
+								</DataTrigger>
+
+								<DataTrigger Binding="{Binding ExcusedAbsences}" Value="{x:Null}">
+									<Setter TargetName="ExcusedPanel" Property="Visibility" Value="Collapsed" />
+								</DataTrigger>
+
+								<DataTrigger Binding="{Binding UnexcusedAbsences}" Value="{x:Null}">
+									<Setter TargetName="UnexcusedPanel" Property="Visibility" Value="Collapsed" />
+								</DataTrigger>
+
+								<DataTrigger Binding="{Binding UnmarkedLessons}" Value="{x:Null}">
+									<Setter TargetName="UnmarkedPanel" Property="Visibility" Value="Collapsed" />
+								</DataTrigger>
+							</DataTemplate.Triggers>
+
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</ScrollViewer>
+		</Grid>
+	</Border>
+</UserControl>
