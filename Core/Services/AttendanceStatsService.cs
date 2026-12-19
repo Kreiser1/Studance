@@ -1,0 +1,76 @@
+using Studance.Core.Interfaces;
+using Studance.Core.Models;
+using Studance.Core.Models.AttendanceStats;
+
+namespace Studance.Core.Services;
+
+public class AttendanceStatsService(IAttendanceDataSource dataSource)
+{
+    public async Task<StudentStats> GetByStudentAsync(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            throw new ArgumentException("Email не указан.");
+
+        IReadOnlyList<AttendanceSnapshot> table = await dataSource.GetAllAsync();
+
+        List<AttendanceSnapshot> studentRecords = table
+            .Where(row => row.StudentEmail.Equals(email))
+            .ToList();
+
+        if (studentRecords.Count == 0)
+            throw new ArgumentException("Студент не найден.");
+
+        List<DisciplineStats> disciplines = studentRecords
+            .GroupBy(row => row.DisciplineCode)
+            .Select(group =>
+            {
+                AttendanceSnapshot first = group.First();
+
+                return new DisciplineStats
+                {
+                    DisciplineCode = first.DisciplineCode,
+                    DisciplineName = first.DisciplineName,
+
+                    Attendances = group.Sum(row =>
+                        row.Attendances + row.OnlineAttendances + row.OnlineAttendancesWithoutPermission),
+                    OnlineAttendances =  group.Sum(row => 
+                        row.OnlineAttendances + row.OnlineAttendancesWithoutPermission),
+                    
+                    CompletedLessons = group.Sum(row => 
+                        row.CompletedLessonsGroup),
+
+                    UnexcusedAbsences = group.Sum(row => 
+                        row.UnexcusedAbsences),
+
+                    ExcusedAbsences = group.Sum(row =>
+                        row.ExcusedAbsences + row.SickAbsences + row.IndividualStudyPlanAbsences),
+                    
+                    SickAbsences =  group.Sum(row => 
+                        row.SickAbsences),
+                    
+                    IndividualStudyPlanAbsences = group.Sum(row =>
+                        row.IndividualStudyPlanAbsences),
+                    
+                    UnmarkedLessons = group.Sum(row => 
+                        row.UnmarkedCompletedLessonsStudent)
+                };
+            })
+            .ToList();
+
+        return new StudentStats
+        {
+            StudentEmail = email,
+            Disciplines = disciplines,
+
+            Attendances = disciplines.Sum(d => d.Attendances),
+            OnlineAttendances = disciplines.Sum(d => d.OnlineAttendances),
+            CompletedLessons = disciplines.Sum(d => d.CompletedLessons),
+
+            UnexcusedAbsences = disciplines.Sum(d => d.UnexcusedAbsences),
+            ExcusedAbsences = disciplines.Sum(d => d.ExcusedAbsences),
+            SickAbsences = disciplines.Sum(d => d.SickAbsences),
+            IndividualStudyPlanAbsences = disciplines.Sum(d => d.IndividualStudyPlanAbsences),
+            UnmarkedLessons = disciplines.Sum(d => d.UnmarkedLessons)
+        };
+    }
+}
