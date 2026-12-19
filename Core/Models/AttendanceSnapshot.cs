@@ -5,12 +5,12 @@ public sealed class AttendanceSnapshot
     public required Guid Id { get; set; }
     public DateOnly? ReportDate { get; set; }
 
-    public required string StudentEmail { get; set; } = string.Empty;
-    public required string StudentLastName { get; set; } = string.Empty;
-    public required string StudentFirstName { get; set; } = string.Empty;
+    public required string StudentEmail { get; set; }
+    public required string StudentLastName { get; set; }
+    public required string StudentFirstName { get; set; }
     public string? StudentMiddleName { get; set; }
-    public required string DisciplineCode { get; set; } = string.Empty;
-    public required string Group { get; set; } = string.Empty;
+    public required string DisciplineCode { get; set; }
+    public required string Group { get; set; }
 
     public int CompletedLessonsGroup { get; set; }
 
