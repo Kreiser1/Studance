@@ -5,7 +5,7 @@ namespace Studance.Core.Services;
 
 public class StudentService(IAttendanceDataSource dataSource)
 {
-    public async Task<IReadOnlyList<Student>> GetStudentsByGroupAsync(string group)
+    public async Task<List<Student>> GetStudentsByGroupAsync(string group)
     {
         if (string.IsNullOrWhiteSpace(group))
             throw new ArgumentException("Группа не указана.");
