@@ -10,4 +10,8 @@
     <PackageReference Include="ExcelDataReader" Version="3.9.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
 </Project>
