@@ -1,6 +1,6 @@
-using Core.Models;
+using Studance.Core.Models;
 
-namespace Core.Interfaces;
+namespace Studance.Core.Interfaces;
 
 public interface IAttendanceDataSource
 { 

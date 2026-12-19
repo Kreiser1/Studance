@@ -1,7 +1,7 @@
-using Core.Interfaces;
-using Core.Models;
+using Studance.Core.Interfaces;
+using Studance.Core.Models;
 
-namespace Data.Repositories;
+namespace Studance.Data.Repositories;
 
 public class StudentRepository : IStudentRepository
 {

@@ -1,7 +1,7 @@
-using Core.Interfaces;
-using Core.Models;
+using Studance.Core.Interfaces;
+using Studance.Core.Models;
 
-namespace Core.Services;
+namespace Studance.Core.Services;
 
 public class StudentService(IAttendanceDataSource dataSource)
 {
