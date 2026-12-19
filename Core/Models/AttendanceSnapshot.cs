@@ -1,4 +1,4 @@
-namespace Studance.Core.Models;
+namespace Core.Models;
 
 public sealed class AttendanceSnapshot
 {
