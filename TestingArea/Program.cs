@@ -1,7 +1,6 @@
 ﻿using Studance.Data;
 using Studance.Data.Parsers;
 
-
 IAsyncEnumerable<User> users = ExcelParser<User>.ParseAsync(new ExcelParserOptions<User>
 {
 	SkipRows = 1,
