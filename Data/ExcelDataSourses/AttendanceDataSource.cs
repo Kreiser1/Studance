@@ -21,16 +21,19 @@ public class AttendanceDataSource(string filePath) : IAttendanceDataSource
                     StudentLastName = row[3] ?? string.Empty,
                     StudentFirstName = row[4] ?? string.Empty,
                     StudentMiddleName = row[5] ?? string.Empty,
-                    StudentEmail = row[6] ?? string.Empty, // EMAIL студента
-                    DisciplineCode = row[8] ?? string.Empty, // Код дисциплины
+                    StudentEmail = row[6] ?? string.Empty, 
+                    DisciplineCode = row[8] ?? string.Empty, 
+                    DisciplineName = row[9] ?? string.Empty,
                     Group = row[7] ?? string.Empty, // Группа
-                    CompletedLessonsGroup = ParseInt(row[15]), // Прошло пар (у группы)
-                    Attendances = ParseInt(row[17]), // Кол-во присутствий
-                    OnlineAttendances = ParseInt(row[18]), // Кол-во онлайн-присутствий
-                    UnexcusedAbsences = ParseInt(row[22]), // Кол-во отсутствий без причины
-                    ExcusedAbsences = ParseInt(row[23]), // Кол-во отсутствий по ув. причине
-                    SickAbsences = ParseInt(row[24]), // Кол-во отсутствий по болезни
-                    UnmarkedCompletedLessonsStudent = ParseInt(row[27]) // Не отмеченные прошедшие пары (у студента)
+                    CompletedLessonsGroup = ParseInt(row[15]), 
+                    Attendances = ParseInt(row[17]), 
+                    OnlineAttendances = ParseInt(row[18]), 
+                    OnlineAttendancesWithoutPermission = ParseInt(row[19]), 
+                    UnexcusedAbsences = ParseInt(row[22]), 
+                    ExcusedAbsences = ParseInt(row[23]), 
+                    SickAbsences = ParseInt(row[24]), 
+                    IndividualStudyPlanAbsences = ParseInt(row[25]),
+                    UnmarkedCompletedLessonsStudent = ParseInt(row[27])
                 };
             }
         };
