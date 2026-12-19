@@ -1,42 +1,90 @@
 ﻿namespace Studance.UI.ViewModels
 {
 	using System.Globalization;
-	public class MainViewModel
+	using System.ComponentModel;
+	using System.Windows.Input;
+	using Studance.UI.Commands;
+	public class MainViewModel : INotifyPropertyChanged
 	{
-		public string StudentName { get; set; } = string.Empty;
-		public string GroupName { get; set; } = string.Empty;
+		public required string StudentName { get; set; }
+		public required string GroupName { get; set; }
 		public List<string> Disciplines { get; set; } = new();
 		public string? SelectedDiscipline { get; set; }
-		public string MonthTitle { get; set; }
-		public List<CalendarDayViewModel> Days { get; set; } = new();
+		public string MonthTitle { get; private set; } = string.Empty;
+		public List<CalendarDayViewModel> Days { get; private set; } = new();
+		private DateTime currentMonth;
+		private readonly Action<CalendarDayViewModel>? fillDay;
+		public ICommand PreviousMonthCommand { get; }
+		public ICommand NextMonthCommand { get; }
+		public ICommand TodayCommand { get; }
+		public event PropertyChangedEventHandler? PropertyChanged;
 
-		public MainViewModel()
+		public MainViewModel(Action<CalendarDayViewModel>? fillDay = null)
+		{
+			this.fillDay = fillDay;
+
+			PreviousMonthCommand = new RelayCommand(PreviousMonth);
+			NextMonthCommand = new RelayCommand(NextMonth);
+			TodayCommand = new RelayCommand(GoToToday);
+
+			GoToToday();
+		}
+
+		private void PreviousMonth()
+		{
+			currentMonth = currentMonth.AddMonths(-1);
+			UpdateCalendar();
+		}
+
+		private void NextMonth()
+		{
+			currentMonth = currentMonth.AddMonths(1);
+			UpdateCalendar();
+		}
+
+		private void GoToToday()
+		{
+			DateTime today = DateTime.Today;
+			currentMonth = new DateTime(today.Year, today.Month, 1);
+
+			UpdateCalendar();
+		}
+
+		private void UpdateCalendar()
 		{
 			DateTime today = DateTime.Today;
 
 			CultureInfo culture = new CultureInfo("ru-RU");
 
-			MonthTitle = culture.TextInfo.ToTitleCase(
-				today.ToString("MMMM yyyy", culture));
+			MonthTitle = culture.TextInfo.ToTitleCase(currentMonth.ToString("MMMM yyyy", culture));
 
-			DateTime firstDay = new DateTime(today.Year, today.Month, 1);
+			int offset = ((int)currentMonth.DayOfWeek + 6) % 7;
+			int daysInMonth = DateTime.DaysInMonth(currentMonth.Year, currentMonth.Month);
 
-			int offset = ((int)firstDay.DayOfWeek + 6) % 7;
-			int daysInMonth = DateTime.DaysInMonth(today.Year, today.Month);
 			int weeks = (offset + daysInMonth + 6) / 7;
 
-			DateTime startDate = firstDay.AddDays(-offset);
+			DateTime startDate = currentMonth.AddDays(-offset);
+
+			Days = new List<CalendarDayViewModel>();
 
 			for (int i = 0; i < weeks * 7; i++)
 			{
 				DateTime date = startDate.AddDays(i);
-				Days.Add(new CalendarDayViewModel
+
+				CalendarDayViewModel day = new CalendarDayViewModel
 				{
 					Date = date,
 					IsToday = date == today,
-					IsCurrentMonth = date.Month == today.Month
-				});
+					IsCurrentMonth = date.Month == currentMonth.Month
+				};
+
+				fillDay?.Invoke(day);
+				Days.Add(day);
 			}
+
+			PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(nameof(MonthTitle)));
+
+			PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(nameof(Days)));
 		}
 	}
 }
