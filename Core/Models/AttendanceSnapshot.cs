@@ -3,8 +3,6 @@ namespace Studance.Core.Models;
 public sealed class AttendanceSnapshot
 {
     public required Guid Id { get; set; }
-    public DateOnly? ReportDate { get; set; }
-
     public required string StudentEmail { get; set; }
     public required string StudentLastName { get; set; }
     public required string StudentFirstName { get; set; }
