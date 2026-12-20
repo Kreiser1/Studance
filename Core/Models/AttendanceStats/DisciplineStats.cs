@@ -1,17 +1,17 @@
 namespace Studance.Core.Models.AttendanceStats;
 
-public class DisciplineStats
+public sealed class DisciplineStats
 {
-    public required string DisciplineCode { get; set; }
-    public required string DisciplineName { get; set; }
+    public required string DisciplineCode { get; init; }
+    public required string DisciplineName { get; init; }
 
-    public int Attendances { get; set; }
-    public int OnlineAttendances { get; set; }
-    public int CompletedLessons { get; set; }
+    public required int Attendances { get; init; }
+    public required int OnlineAttendances { get; init; }
+    public required int CompletedLessons { get; init; }
 
-    public int UnexcusedAbsences { get; set; }
-    public int ExcusedAbsences { get; set; }
-    public int SickAbsences { get; set; }
-    public int IndividualStudyPlanAbsences { get; set; }
-    public int UnmarkedLessons { get; set; }
+    public required int UnexcusedAbsences { get; init; }
+    public required int ExcusedAbsences { get; init; }
+    public required int SickAbsences { get; init; }
+    public required int IndividualStudyPlanAbsences { get; init; }
+    public required int UnmarkedLessons { get; init; }
 }

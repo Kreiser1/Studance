@@ -4,5 +4,5 @@ namespace Studance.Core.Interfaces;
 
 public interface IAttendanceDataSource
 { 
-    Task<IReadOnlyList<AttendanceSnapshot>> GetAllAsync();
+    Task<AttendanceReport> GetAsync();
 }

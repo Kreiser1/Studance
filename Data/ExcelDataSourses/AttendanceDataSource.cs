@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+using ExcelDataReader;
 using Studance.Core.Interfaces;
 using Studance.Core.Models;
 using Studance.Data.Parsers;
@@ -6,16 +9,19 @@ namespace Studance.Data.ExcelDataSourses;
 
 public class AttendanceDataSource(string filePath) : IAttendanceDataSource
 {
-    public async Task<IReadOnlyList<AttendanceSnapshot>> GetAllAsync()
+    static AttendanceDataSource() { Encoding.RegisterProvider(CodePagesEncodingProvider.Instance); }
+    public async Task<AttendanceReport> GetAsync()
     {
+        DateTime reportDate = ReadReportDate();
+        
         await using FileStream stream = File.OpenRead(filePath); 
         ExcelParserOptions<AttendanceSnapshot> options = new ExcelParserOptions<AttendanceSnapshot>
         {
             SkipRows = 3,
-            Source = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.Read),
-            RowToObject = async (row) =>
+            Source = stream,
+            RowToObject = row =>
             {
-                return new AttendanceSnapshot
+                AttendanceSnapshot snapshot = new()
                 {
                     Id = Guid.NewGuid(),
                     StudentLastName = row[3] ?? string.Empty,
@@ -24,7 +30,7 @@ public class AttendanceDataSource(string filePath) : IAttendanceDataSource
                     StudentEmail = row[6] ?? string.Empty, 
                     DisciplineCode = row[8] ?? string.Empty, 
                     DisciplineName = row[9] ?? string.Empty,
-                    Group = row[7] ?? string.Empty, // Группа
+                    Group = row[7] ?? string.Empty, 
                     CompletedLessonsGroup = ParseInt(row[15]), 
                     Attendances = ParseInt(row[17]), 
                     OnlineAttendances = ParseInt(row[18]), 
@@ -35,6 +41,7 @@ public class AttendanceDataSource(string filePath) : IAttendanceDataSource
                     IndividualStudyPlanAbsences = ParseInt(row[25]),
                     UnmarkedCompletedLessonsStudent = ParseInt(row[27])
                 };
+                return Task.FromResult<AttendanceSnapshot?>(snapshot);
             }
         };
         List<AttendanceSnapshot> snapshots = new();
@@ -42,8 +49,34 @@ public class AttendanceDataSource(string filePath) : IAttendanceDataSource
         await foreach (AttendanceSnapshot item in ExcelParser<AttendanceSnapshot>.ParseAsync(options))
             snapshots.Add(item);
 
-        return snapshots;
+        return new()
+        {
+            Snapshots = snapshots,
+            ReportDate = DateOnly.FromDateTime(reportDate),
+        };
     }
-    static int ParseInt(string? s)
-        => int.TryParse(s, out var v) ? v : 0;
+
+    private DateTime ReadReportDate()
+    {
+        using FileStream stream = File.OpenRead(filePath);
+        using IExcelDataReader reader = ExcelReaderFactory.CreateReader(stream);
+
+        if (!reader.Read())
+            throw new InvalidDataException("Excel-файл пуст.");
+
+        string? value = reader.GetValue(1)?.ToString();
+        
+        if (!DateTime.TryParseExact(value, "dd.MM.yyyy HH:mm", 
+                CultureInfo.InvariantCulture, DateTimeStyles.None,
+                out DateTime reportDate))
+        {
+            throw new InvalidDataException(
+                $"Некорректная дата выгрузки в ячейке B1: '{value}'.");
+        }
+        return reportDate;
+    }
+
+    private static int ParseInt(string? value)
+        => int.TryParse(value, out int result) && result >= 0
+            ? result : 0;
 }
