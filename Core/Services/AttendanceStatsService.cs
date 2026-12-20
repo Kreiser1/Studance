@@ -4,7 +4,7 @@ using Studance.Core.Models.AttendanceStats;
 
 namespace Studance.Core.Services;
 
-public class AttendanceStatsService
+public partial class AttendanceStatsService
 {
     public StudentStats GetByStudent(AttendanceReport report, string email)
     {
