@@ -29,4 +29,24 @@ public partial class AttendanceStatsService // часть сервиса для 
             UnmarkedLessons = lastStats.UnmarkedLessons - previousStats.UnmarkedLessons,
         };
     }
+
+    public List<StudentPeriodStats> GetGroupStatsByPeriod(AttendanceReport lastReport, AttendanceReport previousReport,
+        string group)
+    {
+        List<string> emails = lastReport.Snapshots
+            .Where(snapshot => snapshot.Group == group)
+            .Select(snapshot => snapshot.StudentEmail)
+            .Distinct()
+            .ToList();
+
+        List<StudentPeriodStats> groupPeriodStats = new();
+
+        foreach (string email in emails)
+        {
+            groupPeriodStats.Add(
+                GetByPeriod(lastReport, previousReport, email));
+        }
+
+        return groupPeriodStats;
+    }
 }
