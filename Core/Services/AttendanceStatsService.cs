@@ -4,7 +4,7 @@ using Studance.Core.Models.AttendanceStats;
 
 namespace Studance.Core.Services;
 
-public partial class AttendanceStatsService
+public partial class AttendanceStatsService(StudentService studentService)
 {
     public StudentStats GetByStudent(AttendanceReport report, string email)
     {
@@ -71,5 +71,20 @@ public partial class AttendanceStatsService
             IndividualStudyPlanAbsences = disciplines.Sum(d => d.IndividualStudyPlanAbsences),
             UnmarkedLessons = disciplines.Sum(d => d.UnmarkedLessons)
         };
+    }
+
+    public List<StudentStats> GetByGroup(AttendanceReport report, string group)
+    {
+        List<string> emailsStudentFromGroup = studentService
+            .GetStudentsByGroupAsync(group)
+            .Result.Select(student => student.Email)
+            .ToList();
+
+        List<StudentStats> groupStats = new();
+        foreach (string emailStudent in emailsStudentFromGroup)
+        {
+            groupStats.Add(GetByStudent(report, emailStudent));
+        }
+        return groupStats;
     }
 }
