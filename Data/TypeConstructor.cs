@@ -1,4 +1,4 @@
-﻿namespace Data
+﻿namespace Studance.Data
 {
 	using System;
 	using System.Collections.Frozen;
