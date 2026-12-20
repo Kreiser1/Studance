@@ -11,4 +11,13 @@ public sealed class StudentPeriodStats
 
     public required int PeriodAbsences { get; init; }
     public required int PeriodLessons { get; init; }
+    public int Attendances { get; init; }
+    public int OnlineAttendances { get; init; }
+    public int CompletedLessons { get; init; }
+
+    public int UnexcusedAbsences { get; init; }
+    public int ExcusedAbsences { get; init; }
+    public int SickAbsences { get; init; }
+    public int IndividualStudyPlanAbsences { get; init; }
+    public int UnmarkedLessons { get; init; }
 }

@@ -18,7 +18,15 @@ public partial class AttendanceStatsService // часть сервиса для 
             TotalAbsences = lastStats.UnexcusedAbsences,
             TotalLessons = lastStats.CompletedLessons,
             PeriodAbsences = lastStats.UnexcusedAbsences - previousStats.UnexcusedAbsences,
-            PeriodLessons =  lastStats.CompletedLessons - previousStats.CompletedLessons
+            PeriodLessons = lastStats.CompletedLessons - previousStats.CompletedLessons,
+            Attendances = lastStats.Attendances - previousStats.Attendances,
+            OnlineAttendances = lastStats.OnlineAttendances - previousStats.OnlineAttendances,
+            CompletedLessons = lastStats.CompletedLessons - previousStats.CompletedLessons,
+            UnexcusedAbsences = lastStats.UnexcusedAbsences - previousStats.UnexcusedAbsences,
+            ExcusedAbsences = lastStats.ExcusedAbsences - previousStats.ExcusedAbsences,
+            SickAbsences = lastStats.SickAbsences - previousStats.SickAbsences,
+            IndividualStudyPlanAbsences = lastStats.IndividualStudyPlanAbsences - previousStats.IndividualStudyPlanAbsences,
+            UnmarkedLessons = lastStats.UnmarkedLessons - previousStats.UnmarkedLessons,
         };
     }
 }
