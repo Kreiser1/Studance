@@ -1,14 +1,16 @@
-﻿using Studance.Data;
-using Studance.Data.Parsers;
+﻿using Studance.Core.Interfaces;
+using Studance.Data.DocumentPayloadDataSources;
+using Studance.Documents.Services;
 
-IAsyncEnumerable<User> users = ExcelParser<User>.ParseAsync(new ExcelParserOptions<User>
-{
-	SkipRows = 1,
-	Source = File.Open("test.xlsx", FileMode.Open, FileAccess.Read, FileShare.Read),
-	RowToObject = async (row) => new User(row[0], row[1], Convert.ToInt32(row[2]), row[3], Convert.ToInt32(row[4]))
-});
+await using FileStream payload = File.Open("нагрузка.txt",
+	FileMode.Open, FileAccess.Read, FileShare.Read);
 
-await foreach (User user in users)
-	Console.WriteLine(user);
+await using FileStream output = File.Open("output.zip",
+	FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
 
-record User(string Name, string? Surname, int Age, string Label, int Count);
+IDocumentService documentService = new DocumentService(
+	new DocumentPayloadDataSource(payload),
+	"template.docx"
+);
+
+await documentService.GenerateAsync(output);
