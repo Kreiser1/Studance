@@ -6,13 +6,14 @@ namespace Studance.Core.Services;
 
 public partial class AttendanceStatsService(StudentService studentService)
 {
-    public StudentStats GetByStudent(AttendanceReport report, string email)
+    public StudentStats GetByStudent(AttendanceReport report, string email, string? group = null)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email не указан.");
 
         List<AttendanceSnapshot> studentRecords = report.Snapshots
-            .Where(row => row.StudentEmail.Equals(email))
+            .Where(row => row.StudentEmail.Equals(email) &&
+                          (group == null || row.Group == group))
             .ToList();
 
         if (studentRecords.Count == 0)
@@ -86,5 +87,33 @@ public partial class AttendanceStatsService(StudentService studentService)
             groupStats.Add(GetByStudent(report, emailStudent));
         }
         return groupStats;
+    }
+    
+    private StudentStats GetByStudentOrEmpty(
+        AttendanceReport report, string email, string group)
+    {
+        bool exists = report.Snapshots.Any(row =>
+            row.StudentEmail == email && row.Group == group);
+
+        if (!exists)
+        {
+            return new StudentStats
+            {
+                ReportDate = report.ReportDate,
+                StudentEmail = email,
+                Disciplines = new List<DisciplineStats>(),
+
+                Attendances = 0,
+                OnlineAttendances = 0,
+                CompletedLessons = 0,
+                UnexcusedAbsences = 0,
+                ExcusedAbsences = 0,
+                SickAbsences = 0,
+                IndividualStudyPlanAbsences = 0,
+                UnmarkedLessons = 0
+            };
+        }
+
+        return GetByStudent(report, email, group);
     }
 }

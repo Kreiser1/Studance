@@ -5,10 +5,13 @@ namespace Studance.Core.Services;
 
 public partial class AttendanceStatsService // часть сервиса для работы с периодами
 {
-    public StudentPeriodStats GetByPeriod(AttendanceReport lastReport, AttendanceReport previousReport, string email)
+    public StudentPeriodStats GetByPeriod(AttendanceReport lastReport,
+        AttendanceReport previousReport,
+        string email,
+        string group)
     {
-        StudentStats lastStats = GetByStudent(lastReport, email);
-        StudentStats previousStats = GetByStudent(previousReport, email);
+        StudentStats lastStats = GetByStudent(lastReport, email, group);
+        StudentStats previousStats = GetByStudentOrEmpty(previousReport, email, group);
         
         return new()
         {
@@ -44,7 +47,7 @@ public partial class AttendanceStatsService // часть сервиса для 
         foreach (string email in emails)
         {
             groupPeriodStats.Add(
-                GetByPeriod(lastReport, previousReport, email));
+                GetByPeriod(lastReport, previousReport, email, group));
         }
 
         return groupPeriodStats;
