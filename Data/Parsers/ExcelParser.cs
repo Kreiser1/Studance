@@ -7,7 +7,7 @@
 
 	public sealed class ExcelParserOptions<T>
 	{
-		public required FileStream Source { get; init; }
+		public required Stream Source { get; init; }
 		//public IReadOnlyDictionary<string, string>? Map { get; init; }
 		public required Func<IReadOnlyList<string?>, Task<T?>> RowToObject { get; init; }
 		public int SkipRows { get; init; } = 0;
@@ -78,6 +78,5 @@
 				}
 			}
 		}
-
 	}
 }

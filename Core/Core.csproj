@@ -6,9 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Documents\Documents.csproj" />
-    <ProjectReference Include="..\Messages\Messages.csproj" />
-  </ItemGroup>
-
 </Project>
