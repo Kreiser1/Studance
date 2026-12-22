@@ -4,7 +4,6 @@ using System.Windows.Controls;
 using Microsoft.Win32;
 using Studance.Data.ExcelDataSourses;
 using Studance.UI.ViewModels;
-using Studance.Core.Models;
 
 namespace Studance.UI.Controls
 {
@@ -85,13 +84,11 @@ namespace Studance.UI.Controls
 
 			StudentsGrid.Items.Filter = item =>
 			{
-				if (item is not Student student)
-					return false;
+                if (item is not StudentRowViewModel student)
+                    return false;
 
-				string fullName = $"{student.LastName} {student.FirstName} {student.MiddleName}";
-
-				return fullName.Contains(search, StringComparison.OrdinalIgnoreCase) || student.Email.Contains(search, StringComparison.OrdinalIgnoreCase);
-			};
+                return student.FullName.Contains(search, StringComparison.OrdinalIgnoreCase) || student.Email.Contains(search, StringComparison.OrdinalIgnoreCase);
+            };
 		}
 
         private void StudentsGrid_LoadingRow(object sender, DataGridRowEventArgs e)

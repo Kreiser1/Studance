@@ -4,24 +4,26 @@
 	using Studance.Core.Interfaces;
 	using Studance.Core.Models;
 	using Studance.Data.Repositories;
-	public class GroupListViewModel
+    using Studance.Core.Services;
+    using Studance.Core.Models.AttendanceStats;
+    public class GroupListViewModel
 	{
 		private readonly IStudentRepository studentRepository = new StudentRepository();
-		private IReadOnlyList<AttendanceSnapshot> table = new List<AttendanceSnapshot>();
-		public ObservableCollection<string> Groups { get; } = new();
-		public ObservableCollection<Student> Students { get; } = new();
-		public string? SelectedGroup { get; set; }
+        private AttendanceReport? report;
+        public ObservableCollection<string> Groups { get; } = new();
+        public ObservableCollection<StudentRowViewModel> Students { get; } = new();
+        public string? SelectedGroup { get; set; }
 
 		public async Task LoadGroupsAsync(IAttendanceDataSource dataSource)
 		{
-            table = await Task.Run(() => dataSource.GetAllAsync());
+            report = await Task.Run(() => dataSource.GetAsync());
 
             SelectedGroup = null;
 			Groups.Clear();
 			Students.Clear();
 
-			List<string> groups = table.Select(row => row.Group)
-				.Where(group => !string.IsNullOrWhiteSpace(group))
+            List<string> groups = report.Snapshots.Select(row => row.Group)
+                .Where(group => !string.IsNullOrWhiteSpace(group))
 				.Distinct()
 				.OrderBy(group => group)
 				.ToList();
@@ -36,17 +38,43 @@
 		{
 			Students.Clear();
 
-			if (string.IsNullOrWhiteSpace(SelectedGroup))
-				return;
+            if (report == null || string.IsNullOrWhiteSpace(SelectedGroup))
+                return;
 
-			IReadOnlyList<Student> students = await studentRepository.GetByGroupAsync(table, SelectedGroup);
+            IReadOnlyList<Student> students = await studentRepository.GetByGroupAsync(report.Snapshots, SelectedGroup);
 
-			foreach (Student student in students.OrderBy(student => student.LastName)
+            StudentService studentService = new StudentService(new LoadedReportSource(report));
+
+            AttendanceStatsService statsService = new AttendanceStatsService(studentService);
+
+            Dictionary<string, StudentStats> statistics = statsService.GetByGroup(report, SelectedGroup)
+                .ToDictionary(student => student.StudentEmail);
+
+            foreach (Student student in students.OrderBy(student => student.LastName)
 				.ThenBy(student => student.FirstName)
 				.ThenBy(student => student.MiddleName))
 			{
-				Students.Add(student);
-			}
+                Students.Add(new StudentRowViewModel
+                {
+                    Student = student,
+                    Statistics = statistics[student.Email]
+                });
+            }
 		}
-	}
+
+        private sealed class LoadedReportSource : IAttendanceDataSource
+        {
+            private readonly AttendanceReport report;
+
+            public LoadedReportSource(AttendanceReport report)
+            {
+                this.report = report;
+            }
+
+            public Task<AttendanceReport> GetAsync()
+            {
+                return Task.FromResult(report);
+            }
+        }
+    }
 }

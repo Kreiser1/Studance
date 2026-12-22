@@ -6,8 +6,8 @@
 			 xmlns:local="clr-namespace:Studance.UI.Controls"
 			 mc:Ignorable="d"
 			 d:DesignHeight="600" d:DesignWidth="1000">
-	<Grid>
-		<Grid.RowDefinitions>
+    <Grid MaxWidth="1300">
+        <Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
@@ -104,8 +104,8 @@
 					BorderThickness="0"
 					GridLinesVisibility="Horizontal"
 					HorizontalGridLinesBrush="#E5E8EC"
-					RowHeight="44"
-					ColumnHeaderHeight="42"
+					RowHeight="64"
+					ColumnHeaderHeight="46"
 					FontSize="14">
 
 					<DataGrid.ColumnHeaderStyle>
@@ -117,7 +117,17 @@
 							<Setter Property="BorderBrush" Value="#DFE3E8" />
 							<Setter Property="BorderThickness" Value="0,1" />
 							<Setter Property="VerticalContentAlignment" Value="Center" />
-						</Style>
+                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+
+                            <Style.Triggers>
+                                <DataTrigger
+									Binding="{Binding Column.DisplayIndex, RelativeSource={RelativeSource Self}}"
+									Value="0">
+
+                                    <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
 					</DataGrid.ColumnHeaderStyle>
 
 					<DataGrid.RowStyle>
@@ -189,32 +199,89 @@
 							<Setter Property="Margin" Value="22,0" />
 							<Setter Property="TextTrimming" Value="CharacterEllipsis" />
 						</Style>
-					</DataGrid.Resources>
 
-					<DataGrid.Columns>
-						<DataGridTextColumn
-							Header="ФИО студента"
-							Width="3*"
-							SortMemberPath="LastName"
-							ElementStyle="{StaticResource CellTextStyle}">
+                        <Style x:Key="StatisticsBadgeStyle" TargetType="Border">
+                            <Setter Property="CornerRadius" Value="4" />
+                            <Setter Property="Padding" Value="8,3" />
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Style>
+                    </DataGrid.Resources>
 
-							<DataGridTextColumn.Binding>
-								<MultiBinding StringFormat="{}{0} {1} {2}">
-									<Binding Path="LastName" />
-									<Binding Path="FirstName" />
-									<Binding Path="MiddleName" />
-								</MultiBinding>
-							</DataGridTextColumn.Binding>
-						</DataGridTextColumn>
-
-						<DataGridTextColumn
-							Header="Электронная почта"
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn
+							Header="Студент"
 							Width="2*"
-							Binding="{Binding Email}"
-							ElementStyle="{StaticResource CellTextStyle}" />
-					</DataGrid.Columns>
+							SortMemberPath="FullName">
 
-				</DataGrid>
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock
+											Text="{Binding FullName}"
+											Style="{StaticResource CellTextStyle}"
+											FontSize="16"
+											Foreground="#20242B"
+											ToolTip="{Binding FullName}" />
+
+                                        <TextBlock
+											Text="{Binding Email}"
+											Style="{StaticResource CellTextStyle}"
+											FontSize="13"
+											Foreground="#707986"
+											Margin="22,3,22,0"
+											ToolTip="{Binding Email}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn
+							Header="Посещено"
+							Width="*"
+                            MinWidth="150"
+							SortMemberPath="Statistics.Attendances">
+
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border
+										Style="{StaticResource StatisticsBadgeStyle}"
+										Background="#E5F1FC">
+
+                                        <TextBlock
+											Text="{Binding AttendanceText}"
+											FontSize="16"
+											Foreground="#2267A5" />
+
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn
+							Header="Без причины"
+							Width="*"
+                            MinWidth="170"
+							SortMemberPath="UnexcusedAbsences">
+
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border
+										Style="{StaticResource StatisticsBadgeStyle}"
+										Background="#FDEBEC">
+
+                                        <TextBlock
+											Text="{Binding UnexcusedAbsences}"
+											FontSize="16"
+											Foreground="#B63636" />
+
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+
+                </DataGrid>
 
 				<Border
 					Grid.Row="2"
