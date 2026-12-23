@@ -150,4 +150,29 @@ public partial class AttendanceStatsService(StudentService studentService)
 
         return GetByStudent(report, email, group);
     }
+    
+    public List<DayOfWeekMissedShare> GetMissedShareByDayOfWeek(IReadOnlyList<MissedDayRecord> records)
+    {
+        if (records == null || records.Count == 0)
+            return new List<DayOfWeekMissedShare>();
+
+        List<DayOfWeekMissedShare> result = records
+            .GroupBy(r => r.Date.DayOfWeek)
+            .Select(group =>
+            {
+                int missed = group.Count(r => r.IsMissed);
+                int total = group.Count();
+
+                return new DayOfWeekMissedShare
+                {
+                    DayOfWeek = group.Key,
+                    MissedCount = missed,
+                    TotalCount = total
+                };
+            })
+            .OrderBy(x => (int)x.DayOfWeek)
+            .ToList();
+
+        return result;
+    }
 }
