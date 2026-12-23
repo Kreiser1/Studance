@@ -1,0 +1,130 @@
+<Window
+    x:Class="Studance.UI.Views.MailingWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Рассылка памяток"
+    Width="700"
+    Height="650"
+    MinWidth="550"
+    MinHeight="500"
+    WindowStartupLocation="CenterOwner"
+    Background="#F5F6F8"
+    Foreground="#20242B"
+    FontFamily="Segoe UI"
+    FontSize="14">
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Text="Рассылка памяток"
+            FontSize="26"
+            FontWeight="SemiBold"
+            Margin="0,0,0,24"/>
+
+        <Border
+            Grid.Row="1"
+            Background="White"
+            CornerRadius="8"
+            Padding="18"
+            Margin="0,0,0,16">
+
+            <StackPanel>
+                <TextBlock
+                    Text="Список получателей"
+                    FontSize="17"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,12"/>
+
+                <DockPanel>
+                    <Button
+                        Content="Выбрать TXT"
+                        Width="130"
+                        Height="36"
+                        DockPanel.Dock="Right"
+                        Click="SelectRecipients_Click"/>
+
+                    <TextBlock
+                        Text="{Binding RecipientFileName}"
+                        VerticalAlignment="Center"
+                        Foreground="#687386"
+                        TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+
+                <TextBlock
+                    Text="{Binding RecipientSummary}"
+                    Margin="0,12,0,0"/>
+
+                <TextBlock
+                    Text="{Binding ErrorSummary}"
+                    Margin="0,6,0,0"
+                    Foreground="#B54747"
+                    TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Border
+            Grid.Row="2"
+            Background="White"
+            CornerRadius="8"
+            Padding="18"
+            Margin="0,0,0,16">
+
+            <StackPanel>
+                <TextBlock
+                    Text="Файлы памяток"
+                    FontSize="17"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,12"/>
+
+                <Button
+                    Content="Добавить файлы"
+                    Width="150"
+                    Height="36"
+                    HorizontalAlignment="Left"
+                    Click="SelectMemoFiles_Click"/>
+
+                <ListBox
+                    ItemsSource="{Binding SelectedFileNames}"
+                    Margin="0,12,0,0"
+                    MaxHeight="110"
+                    BorderThickness="0"
+                    Background="Transparent"/>
+            </StackPanel>
+        </Border>
+
+        <Border
+            Grid.Row="3"
+            Background="White"
+            CornerRadius="8"
+            Padding="18">
+
+            <StackPanel>
+                <TextBlock
+                    Text="Результат рассылки"
+                    FontSize="17"
+                    FontWeight="SemiBold"
+                    Margin="0,0,0,12"/>
+
+                <TextBlock
+                    Text="{Binding ResultMessage}"
+                    Foreground="#687386"
+                    TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Button
+            Grid.Row="4"
+            Content="Начать рассылку"
+            Height="44"
+            Margin="0,18,0,0"
+            HorizontalAlignment="Stretch"
+            Command="{Binding SendCommand}"/>
+    </Grid>
+</Window>

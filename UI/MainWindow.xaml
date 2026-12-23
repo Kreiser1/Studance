@@ -1,79 +1,97 @@
-﻿<Window
-	x:Class="Studance.UI.MainWindow"
-	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:controls="clr-namespace:Studance.UI.Controls"
-	xmlns:viewModels="clr-namespace:Studance.UI.ViewModels"
-	Title="Studance"
-	ThemeMode="Light"
-	Width="1080"
-	Height="700"
-	MinWidth="800"
-	MinHeight="650"
-	WindowStartupLocation="CenterScreen"
-	Background="#F5F6F8"
-	Foreground="#20242B"
-	FontFamily="Segoe UI"
-	FontSize="14">
+﻿
+<Window
+    x:Class="Studance.UI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:Studance.UI.Controls"
+    xmlns:viewModels="clr-namespace:Studance.UI.ViewModels"
+    Title="Studance"
+    ThemeMode="Light"
+    Width="1080"
+    Height="700"
+    MinWidth="800"
+    MinHeight="650"
+    WindowStartupLocation="CenterScreen"
+    Background="#F5F6F8"
+    Foreground="#20242B"
+    FontFamily="Segoe UI"
+    FontSize="14">
 
-	<TabControl
-		Margin="28,12,28,28"
-		Background="Transparent"
-		BorderThickness="0"
-		Padding="0">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-		<TabItem Header="Список группы">
-			<controls:GroupList Margin="0,16,0,0">
-				<controls:GroupList.DataContext>
-					<viewModels:GroupListViewModel />
-				</controls:GroupList.DataContext>
-			</controls:GroupList>
-		</TabItem>
+        <Button
+            Grid.Row="0"
+            Content="Рассылка памяток"
+            Width="170"
+            Height="38"
+            HorizontalAlignment="Right"
+            Margin="0,12,28,0"
+            Click="OpenMailingWindow_Click"/>
 
-		<TabItem Header="Журнал посещаемости">
-			<Grid Margin="0,16,0,0">
-				<Grid.RowDefinitions>
-					<RowDefinition Height="Auto" />
-					<RowDefinition Height="*" />
-				</Grid.RowDefinitions>
+        <TabControl
+            Grid.Row="1"
+            Margin="28,12,28,28"
+            Background="Transparent"
+            BorderThickness="0"
+            Padding="0">
 
-				<Grid Margin="0,0,0,20">
-					<Grid.ColumnDefinitions>
-						<ColumnDefinition Width="*" />
-						<ColumnDefinition Width="Auto" />
-						<ColumnDefinition Width="Auto" />
-					</Grid.ColumnDefinitions>
+            <TabItem Header="Список группы">
+                <controls:GroupList Margin="0,16,0,0">
+                    <controls:GroupList.DataContext>
+                        <viewModels:GroupListViewModel />
+                    </controls:GroupList.DataContext>
+                </controls:GroupList>
+            </TabItem>
 
-					<TextBlock
-						Text="Журнал посещаемости"
-						FontSize="25"
-						FontWeight="SemiBold"
-						VerticalAlignment="Center" />
+            <TabItem Header="Журнал посещаемости">
+                <Grid Margin="0,16,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-					<TextBlock
-						Grid.Column="1"
-						Text="{Binding StudentName}"
-						FontSize="16"
-						Margin="0,0,16,0"
-						VerticalAlignment="Center" />
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-					<Border
-						Grid.Column="2"
-						BorderBrush="#C8CDD5"
-						BorderThickness="1,0,0,0"
-						Padding="16,0,0,0"
-						VerticalAlignment="Center">
+                        <TextBlock
+                            Text="Журнал посещаемости"
+                            FontSize="25"
+                            FontWeight="SemiBold"
+                            VerticalAlignment="Center" />
 
-						<TextBlock
-							Text="{Binding GroupName}"
-							FontSize="15"
-							Foreground="#545F70" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Text="{Binding StudentName}"
+                            FontSize="16"
+                            Margin="0,0,16,0"
+                            VerticalAlignment="Center" />
 
-					</Border>
-				</Grid>
+                        <Border
+                            Grid.Column="2"
+                            BorderBrush="#C8CDD5"
+                            BorderThickness="1,0,0,0"
+                            Padding="16,0,0,0"
+                            VerticalAlignment="Center">
 
-				<controls:AttendanceCalendar Grid.Row="1" />
-			</Grid>
-		</TabItem>
-	</TabControl>
+                            <TextBlock
+                                Text="{Binding GroupName}"
+                                FontSize="15"
+                                Foreground="#545F70" />
+
+                        </Border>
+                    </Grid>
+
+                    <controls:AttendanceCalendar Grid.Row="1" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Window>
