@@ -5,12 +5,14 @@ using Studance.Documents.Services;
 await using FileStream payload = File.Open("нагрузка.txt",
 	FileMode.Open, FileAccess.Read, FileShare.Read);
 
-await using FileStream output = File.Open("output.zip",
-	FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
+DocumentPayloadDataSource dataSource = new(payload);
 
-IDocumentService documentService = new DocumentService(
-	new DocumentPayloadDataSource(payload),
-	"template.docx"
+IScriptedDocumentService documentService = new ScriptedDocumentService();
+
+await documentService.ExecuteAsync(
+	"script.py", 
+	string.Join(Environment.NewLine, (await (await dataSource.GetAllAsync()).ToListAsync()).Select(row => 
+		string.Join("\t", row))),
+	"template.docx",
+	"output.zip"
 );
-
-await documentService.GenerateAsync(output);
