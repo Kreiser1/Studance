@@ -6,15 +6,22 @@ using Studance.Data.ExcelDataSourses;
 using Studance.UI.ViewModels;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Input;
+using Studance.UI.Helpers;
 
 namespace Studance.UI.Controls
 {
 	public partial class GroupList : UserControl
 	{
-		public GroupList()
-		{
-			InitializeComponent();
-		}
+        public GroupList()
+        {
+            InitializeComponent();
+
+            GroupComboBox.DropDownOpened += ComboBoxHelper.FixDropDown;
+            StatisticsModeComboBox.DropDownOpened += ComboBoxHelper.FixDropDown;
+            StartDateComboBox.DropDownOpened += ComboBoxHelper.FixDropDown;
+            EndDateComboBox.DropDownOpened += ComboBoxHelper.FixDropDown;
+        }
 
         private void SetStatisticsMode(bool isPeriod)
         {
@@ -194,12 +201,6 @@ namespace Studance.UI.Controls
             e.Row.Header = e.Row.GetIndex() + 1;
         }
 
-        private void GroupComboBox_Loaded(object sender, RoutedEventArgs e)
-        {
-            if (sender is ComboBox comboBox && comboBox.Template?.FindName("DropDownBorder", comboBox) is Border border)
-                border.Effect = null;
-        }
-
         private async void PeriodDateComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (!IsLoaded || !LoadExcelButton.IsEnabled)
@@ -209,6 +210,37 @@ namespace Studance.UI.Controls
                 return;
 
             await RefreshStudentsAsync();
+        }
+
+        private void StudentRow_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Left)
+                return;
+
+            if (!LoadExcelButton.IsEnabled)
+                return;
+
+            if (sender is not DataGridRow row)
+                return;
+
+            if (row.Item is not StudentRowViewModel student)
+                return;
+
+            if (DataContext is not GroupListViewModel viewModel)
+                return;
+
+            StudentStatisticsPanel.DataContext = viewModel.CreateStudentStatistics(student);
+
+            GroupListPanel.Visibility = Visibility.Collapsed;
+            StudentStatisticsPanel.Visibility = Visibility.Visible;
+        }
+
+        private void StudentStatisticsPanel_BackRequested(object? sender, EventArgs e)
+        {
+            StudentStatisticsPanel.Visibility = Visibility.Collapsed;
+            GroupListPanel.Visibility = Visibility.Visible;
+
+            StudentStatisticsPanel.DataContext = null;
         }
     }
 }

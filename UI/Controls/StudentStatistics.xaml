@@ -1,0 +1,750 @@
+﻿<UserControl x:Class="Studance.UI.Controls.StudentStatistics"
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+			 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+			 xmlns:local="clr-namespace:Studance.UI.Controls"
+			 mc:Ignorable="d"
+			 d:DesignHeight="450" d:DesignWidth="800">
+	<Grid MaxWidth="1500">
+		<Grid.Resources>
+
+			<Style x:Key="StatisticsCardStyle" TargetType="Border">
+				<Setter Property="Background" Value="White" />
+				<Setter Property="BorderBrush" Value="#D9DDE2" />
+				<Setter Property="BorderThickness" Value="1" />
+				<Setter Property="CornerRadius" Value="6" />
+				<Setter Property="Padding" Value="14,12" />
+				<Setter Property="Margin" Value="5,0" />
+			</Style>
+
+			<Style x:Key="CardTitleStyle" TargetType="TextBlock">
+				<Setter Property="FontSize" Value="14" />
+				<Setter Property="Foreground" Value="#545F70" />
+				<Setter Property="TextWrapping" Value="Wrap" />
+				<Setter Property="MinHeight" Value="24" />
+			</Style>
+
+			<Style x:Key="CardValueStyle" TargetType="TextBlock">
+				<Setter Property="FontSize" Value="25" />
+				<Setter Property="FontWeight" Value="SemiBold" />
+				<Setter Property="Foreground" Value="#20242B" />
+				<Setter Property="Margin" Value="0,4,0,0" />
+			</Style>
+
+			<Style x:Key="ReportLabelStyle" TargetType="TextBlock">
+				<Setter Property="FontSize" Value="14" />
+				<Setter Property="Foreground" Value="#20242B" />
+				<Setter Property="VerticalAlignment" Value="Center" />
+				<Setter Property="TextWrapping" Value="Wrap" />
+				<Setter Property="Margin" Value="0,0,10,0" />
+			</Style>
+
+			<Style x:Key="ReportBadgeStyle" TargetType="Border">
+				<Setter Property="CornerRadius" Value="4" />
+				<Setter Property="Padding" Value="8,3" />
+				<Setter Property="MinWidth" Value="44" />
+				<Setter Property="Background" Value="#EFF1F4" />
+				<Setter Property="VerticalAlignment" Value="Center" />
+			</Style>
+
+			<Style x:Key="ReportValueStyle" TargetType="TextBlock">
+				<Setter Property="FontSize" Value="14" />
+				<Setter Property="FontWeight" Value="SemiBold" />
+				<Setter Property="Foreground" Value="#20242B" />
+				<Setter Property="HorizontalAlignment" Value="Center" />
+			</Style>
+
+			<Style x:Key="ReportRowStyle" TargetType="DockPanel">
+				<Setter Property="Margin" Value="0,4" />
+			</Style>
+
+			<DataTemplate x:Key="AttendanceReportTemplate">
+
+				<Border
+					Background="White"
+					BorderBrush="#D9DDE2"
+					BorderThickness="1"
+					CornerRadius="6"
+					Padding="18"
+					Margin="5,0">
+
+					<StackPanel>
+
+						<TextBlock
+							Text="{Binding ReportDate, StringFormat='Дата: {0:dd.MM.yyyy}'}"
+							FontSize="18"
+							FontWeight="SemiBold"
+							Foreground="#20242B"
+							Margin="0,0,0,12" />
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}"
+								Background="#E5F1FC">
+
+								<TextBlock
+									Style="{StaticResource ReportValueStyle}"
+									Foreground="#2267A5">
+
+									<TextBlock.Text>
+										<MultiBinding StringFormat="{}{0}/{1}">
+											<Binding Path="Attendances" />
+											<Binding Path="CompletedLessons" />
+										</MultiBinding>
+									</TextBlock.Text>
+
+								</TextBlock>
+							</Border>
+
+							<TextBlock
+								Text="Посещения"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}"
+								Background="#FFF4D9">
+
+								<TextBlock
+									Text="{Binding OnlineAttendances}"
+									Style="{StaticResource ReportValueStyle}"
+									Foreground="#946200" />
+
+							</Border>
+
+							<TextBlock
+								Text="Онлайн"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}"
+								Background="#FDEBEC">
+
+								<TextBlock
+									Text="{Binding UnexcusedAbsences}"
+									Style="{StaticResource ReportValueStyle}"
+									Foreground="#B63636" />
+
+							</Border>
+
+							<TextBlock
+								Text="Пропуски без причины"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}"
+								Background="#E5F1FC">
+
+								<TextBlock
+									Text="{Binding ExcusedAbsences}"
+									Style="{StaticResource ReportValueStyle}"
+									Foreground="#2267A5" />
+
+							</Border>
+
+							<TextBlock
+								Text="Пропуски по уважительной причине"
+								ToolTip="Включая пропуски по болезни и ИУП"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}">
+
+								<TextBlock
+									Text="{Binding SickAbsences}"
+									Style="{StaticResource ReportValueStyle}" />
+
+							</Border>
+
+							<TextBlock
+								Text="Пропуски по болезни"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}">
+
+								<TextBlock
+									Text="{Binding IndividualStudyPlanAbsences}"
+									Style="{StaticResource ReportValueStyle}" />
+
+							</Border>
+
+							<TextBlock
+								Text="Пропуски по ИУП"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<DockPanel Style="{StaticResource ReportRowStyle}">
+
+							<Border
+								DockPanel.Dock="Right"
+								Style="{StaticResource ReportBadgeStyle}">
+
+								<TextBlock
+									Text="{Binding UnmarkedLessons}"
+									Style="{StaticResource ReportValueStyle}" />
+
+							</Border>
+
+							<TextBlock
+								Text="Неотмеченные пары"
+								Style="{StaticResource ReportLabelStyle}" />
+
+						</DockPanel>
+
+						<Border
+							Height="1"
+							Background="#DFE3E8"
+							Margin="0,14" />
+
+						<TextBlock
+							Text="По дисциплинам"
+							FontSize="17"
+							FontWeight="SemiBold"
+							Foreground="#20242B"
+							Margin="0,0,0,12" />
+
+						<Border
+							Background="#F7F8FA"
+							Padding="10,8"
+							CornerRadius="4">
+
+							<DockPanel>
+
+								<TextBlock
+									DockPanel.Dock="Right"
+									Text="Посещения"
+									FontWeight="SemiBold"
+									Foreground="#545F70" />
+
+								<TextBlock
+									Text="Дисциплина"
+									FontWeight="SemiBold"
+									Foreground="#545F70" />
+
+							</DockPanel>
+
+						</Border>
+
+						<ItemsControl ItemsSource="{Binding Disciplines}">
+
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+
+									<Border
+										BorderBrush="#E5E8EC"
+										BorderThickness="0,0,0,1"
+										Padding="10,7">
+
+										<DockPanel>
+
+											<Border
+												DockPanel.Dock="Right"
+												Style="{StaticResource ReportBadgeStyle}"
+												Background="#E5F1FC">
+
+												<TextBlock
+													Style="{StaticResource ReportValueStyle}"
+													Foreground="#2267A5">
+
+													<TextBlock.Text>
+														<MultiBinding StringFormat="{}{0}/{1}">
+															<Binding Path="Attendances" />
+															<Binding Path="CompletedLessons" />
+														</MultiBinding>
+													</TextBlock.Text>
+
+												</TextBlock>
+											</Border>
+
+											<TextBlock
+												Text="{Binding DisciplineName}"
+												Style="{StaticResource ReportLabelStyle}" />
+
+										</DockPanel>
+
+									</Border>
+
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+
+						</ItemsControl>
+
+					</StackPanel>
+				</Border>
+			</DataTemplate>
+
+		</Grid.Resources>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+
+		<Grid Margin="0,0,0,20">
+			<Grid.ColumnDefinitions>
+				<ColumnDefinition Width="Auto" />
+				<ColumnDefinition Width="*" />
+			</Grid.ColumnDefinitions>
+
+			<Button
+				Content="← Назад"
+				Height="34"
+				Padding="16,0"
+				Margin="0,0,20,0"
+				Click="BackButton_Click" />
+
+			<TextBlock
+				Grid.Column="1"
+				Text="Статистика посещаемости студента"
+				FontSize="25"
+				FontWeight="SemiBold"
+				Foreground="#20242B"
+				VerticalAlignment="Center" />
+		</Grid>
+
+		<Border
+			Grid.Row="1"
+			Background="White"
+			BorderBrush="#D9DDE2"
+			BorderThickness="1"
+			CornerRadius="6"
+			Padding="22,16"
+			Margin="0,0,0,14">
+
+			<Grid>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" MaxWidth="420" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<StackPanel
+					VerticalAlignment="Center"
+					Margin="0,0,24,0">
+
+					<TextBlock
+						Text="{Binding FullName}"
+						FontSize="19"
+						FontWeight="SemiBold"
+						Foreground="#20242B"
+						TextWrapping="Wrap" />
+
+						<WrapPanel Margin="0,5,0,0">
+
+						<TextBlock
+							Text="{Binding GroupName}"
+							FontSize="14"
+							Foreground="#545F70"
+							VerticalAlignment="Center" />
+
+						<Border
+							BorderBrush="#C8CDD5"
+							BorderThickness="1,0,0,0"
+							Margin="12,0,0,0"
+							Padding="12,0,0,0">
+
+							<TextBlock
+								Text="{Binding Email}"
+								FontSize="14"
+								Foreground="#707986" />
+
+						</Border>
+
+					</WrapPanel>
+
+				</StackPanel>
+
+				<StackPanel
+					Grid.Column="1"
+					Orientation="Horizontal"
+					VerticalAlignment="Center">
+
+					<TextBlock
+						Text="Период"
+						FontSize="14"
+						Foreground="#545F70"
+						VerticalAlignment="Center"
+						Margin="0,0,12,0" />
+
+					<ComboBox
+						x:Name="StartDateComboBox"
+						Width="135"
+						Height="34"
+						FontSize="14"
+						VerticalContentAlignment="Center"
+						ItemsSource="{Binding ReportDates}"
+						SelectedItem="{Binding StartDate, Mode=TwoWay}"
+						ItemStringFormat="{}{0:dd.MM.yyyy}" />
+
+					<TextBlock
+						Text="—"
+						FontSize="16"
+						Foreground="#707986"
+						VerticalAlignment="Center"
+						Margin="10,0" />
+
+					<ComboBox
+						x:Name="EndDateComboBox"
+						Width="135"
+						Height="34"
+						FontSize="14"
+						VerticalContentAlignment="Center"
+						ItemsSource="{Binding ReportDates}"
+						SelectedItem="{Binding EndDate, Mode=TwoWay}"
+						ItemStringFormat="{}{0:dd.MM.yyyy}" />
+
+				</StackPanel>
+			</Grid>
+		</Border>
+
+		<StackPanel Grid.Row="2">
+
+			<TextBlock
+				Text="{Binding StatisticsMessage}"
+				Foreground="#B63636"
+				FontSize="14"
+				TextWrapping="Wrap">
+
+				<TextBlock.Style>
+					<Style TargetType="TextBlock">
+						<Setter Property="Margin" Value="0,0,0,14" />
+
+						<Style.Triggers>
+							<DataTrigger Binding="{Binding StatisticsMessage}" Value="">
+								<Setter Property="Visibility" Value="Collapsed" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</TextBlock.Style>
+			</TextBlock>
+
+			<UniformGrid
+				Rows="1"
+				Columns="5"
+				Margin="-5,0,-5,14">
+
+				<UniformGrid.Style>
+					<Style TargetType="UniformGrid">
+						<Style.Triggers>
+							<DataTrigger
+								Binding="{Binding PeriodStatistics}"
+								Value="{x:Null}">
+
+								<Setter Property="Visibility" Value="Collapsed" />
+							</DataTrigger>
+						</Style.Triggers>
+					</Style>
+				</UniformGrid.Style>
+
+				<Border Style="{StaticResource StatisticsCardStyle}">
+					<StackPanel>
+						<TextBlock
+							Text="Без причины всего"
+							Style="{StaticResource CardTitleStyle}" />
+
+						<TextBlock
+							Text="{Binding PeriodStatistics.TotalAbsences}"
+							Style="{StaticResource CardValueStyle}" />
+					</StackPanel>
+				</Border>
+
+				<Border Style="{StaticResource StatisticsCardStyle}">
+					<StackPanel>
+						<TextBlock
+							Text="Всего пар"
+							Style="{StaticResource CardTitleStyle}" />
+
+						<TextBlock
+							Text="{Binding PeriodStatistics.TotalLessons}"
+							Style="{StaticResource CardValueStyle}" />
+					</StackPanel>
+				</Border>
+
+				<Border Style="{StaticResource StatisticsCardStyle}">
+					<StackPanel>
+						<TextBlock
+							Text="Без причины за период"
+							Style="{StaticResource CardTitleStyle}" />
+
+						<TextBlock
+							Text="{Binding PeriodStatistics.PeriodAbsences}"
+							Style="{StaticResource CardValueStyle}"
+							Foreground="#B63636" />
+					</StackPanel>
+				</Border>
+
+				<Border Style="{StaticResource StatisticsCardStyle}">
+					<StackPanel>
+						<TextBlock
+							Text="Пар за период"
+							Style="{StaticResource CardTitleStyle}" />
+
+						<TextBlock
+							Text="{Binding PeriodStatistics.PeriodLessons}"
+							Style="{StaticResource CardValueStyle}"
+							Foreground="#2267A5" />
+					</StackPanel>
+				</Border>
+
+				<Border Style="{StaticResource StatisticsCardStyle}">
+					<StackPanel>
+						<TextBlock
+							Text="Пропуски / пары"
+							Style="{StaticResource CardTitleStyle}" />
+
+						<TextBlock
+							Style="{StaticResource CardValueStyle}"
+							Foreground="#287D45">
+
+							<TextBlock.Text>
+								<MultiBinding StringFormat="{}{0}/{1}">
+									<Binding Path="PeriodStatistics.PeriodAbsences" />
+									<Binding Path="PeriodStatistics.PeriodLessons" />
+								</MultiBinding>
+							</TextBlock.Text>
+
+						</TextBlock>
+					</StackPanel>
+				</Border>
+
+			</UniformGrid>
+		</StackPanel>
+
+		<ScrollViewer
+			Grid.Row="3"
+			VerticalScrollBarVisibility="Auto"
+			HorizontalScrollBarVisibility="Disabled">
+
+			<Grid SizeChanged="ReportsGrid_SizeChanged">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto" />
+					<RowDefinition Height="Auto" />
+				</Grid.RowDefinitions>
+
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*" />
+					<ColumnDefinition Width="Auto" />
+				</Grid.ColumnDefinitions>
+
+				<UniformGrid
+					Grid.Row="0"
+					Grid.Column="0"
+					Rows="1"
+					Margin="-5,0,-5,0">
+
+					<ContentControl
+						Content="{Binding PreviousStatistics}"
+						ContentTemplate="{StaticResource AttendanceReportTemplate}"
+						HorizontalContentAlignment="Stretch"
+						VerticalContentAlignment="Stretch">
+
+						<ContentControl.Style>
+							<Style TargetType="ContentControl">
+								<Style.Triggers>
+									<DataTrigger
+										Binding="{Binding PreviousStatistics}"
+										Value="{x:Null}">
+
+										<Setter Property="Visibility" Value="Collapsed" />
+									</DataTrigger>
+								</Style.Triggers>
+							</Style>
+						</ContentControl.Style>
+
+					</ContentControl>
+
+					<ContentControl
+						Content="{Binding CurrentStatistics}"
+						ContentTemplate="{StaticResource AttendanceReportTemplate}"
+						HorizontalContentAlignment="Stretch"
+						VerticalContentAlignment="Stretch">
+
+						<ContentControl.Style>
+							<Style TargetType="ContentControl">
+								<Style.Triggers>
+									<DataTrigger
+										Binding="{Binding CurrentStatistics}"
+										Value="{x:Null}">
+
+										<Setter Property="Visibility" Value="Collapsed" />
+									</DataTrigger>
+								</Style.Triggers>
+							</Style>
+						</ContentControl.Style>
+
+					</ContentControl>
+
+				</UniformGrid>
+
+				<Border
+					x:Name="ChangesPanel"
+					Grid.Row="0"
+					Grid.Column="1"
+					Width="410"
+					Background="White"
+					BorderBrush="#D9DDE2"
+					BorderThickness="1"
+					CornerRadius="6"
+					Padding="18"
+					Margin="14,0,0,0">
+
+					<Border.Style>
+						<Style TargetType="Border">
+							<Style.Triggers>
+								<DataTrigger
+									Binding="{Binding PeriodStatistics}"
+									Value="{x:Null}">
+
+									<Setter Property="Visibility" Value="Collapsed" />
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
+					</Border.Style>
+
+					<StackPanel>
+
+						<TextBlock
+							Text="Разница между выгрузками"
+							FontSize="18"
+							FontWeight="SemiBold"
+							Foreground="#20242B"
+							Margin="0,0,0,14" />
+
+						<ItemsControl ItemsSource="{Binding Changes}">
+
+							<ItemsControl.ItemTemplate>
+								<DataTemplate>
+
+									<Grid Margin="0,7">
+
+										<Grid.ColumnDefinitions>
+											<ColumnDefinition Width="*" />
+											<ColumnDefinition Width="Auto" />
+											<ColumnDefinition Width="105" />
+										</Grid.ColumnDefinitions>
+
+										<TextBlock
+											Text="{Binding Title}"
+											Style="{StaticResource ReportLabelStyle}" />
+
+										<Border Grid.Column="1">
+
+											<Border.Style>
+												<Style
+													TargetType="Border"
+													BasedOn="{StaticResource ReportBadgeStyle}">
+
+													<Style.Triggers>
+
+														<DataTrigger
+															Binding="{Binding IsImprovement}"
+															Value="True">
+
+															<Setter
+																Property="Background"
+																Value="#E6F4EA" />
+
+														</DataTrigger>
+
+														<DataTrigger
+															Binding="{Binding IsImprovement}"
+															Value="False">
+
+															<Setter
+																Property="Background"
+																Value="#FDEBEC" />
+
+														</DataTrigger>
+
+													</Style.Triggers>
+												</Style>
+											</Border.Style>
+
+											<TextBlock Text="{Binding DifferenceText}">
+
+												<TextBlock.Style>
+													<Style
+														TargetType="TextBlock"
+														BasedOn="{StaticResource ReportValueStyle}">
+
+														<Style.Triggers>
+
+															<DataTrigger
+																Binding="{Binding IsImprovement}"
+																Value="True">
+
+																<Setter
+																	Property="Foreground"
+																	Value="#287D45" />
+
+															</DataTrigger>
+
+															<DataTrigger
+																Binding="{Binding IsImprovement}"
+																Value="False">
+
+																<Setter
+																	Property="Foreground"
+																	Value="#B63636" />
+
+															</DataTrigger>
+
+														</Style.Triggers>
+													</Style>
+												</TextBlock.Style>
+
+											</TextBlock>
+
+										</Border>
+
+										<TextBlock
+											Grid.Column="2"
+											Text="{Binding ValuesText}"
+											FontSize="14"
+											Foreground="#545F70"
+											HorizontalAlignment="Right"
+											VerticalAlignment="Center" />
+
+									</Grid>
+
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+
+						</ItemsControl>
+
+					</StackPanel>
+				</Border>
+
+			</Grid>
+		</ScrollViewer>
+	</Grid>
+</UserControl>
