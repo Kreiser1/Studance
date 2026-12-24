@@ -141,4 +141,51 @@ public partial class AttendanceStatsService(StudentService studentService)
 
         return result;
     }
+    
+    public List<AttendanceInsight> BuildInsights(
+        IReadOnlyList<MissedDayRecord> records,
+        double threshold = 0.5)
+    {
+        List<AttendanceInsight> insights = new List<AttendanceInsight>();
+        List<MissedDayRecord> missedRecords = records
+            .Where(r => r.IsMissed)
+            .ToList();
+
+        if (missedRecords.Count == 0)
+            return insights;
+
+        int morningMissed = missedRecords.Count(r => r.IsMorning);
+        double morningShare = (double)morningMissed / missedRecords.Count;
+
+        if (morningShare >= threshold)
+            insights.Add(new AttendanceInsight { Text = "утренние пары", Percentage = morningShare });
+
+        foreach (DayOfWeekMissedShare day in GetMissedShareByDayOfWeek(records))
+        {
+            if (day.TotalCount == 0)
+                continue;
+
+            double missedShare = (double)day.MissedCount / day.TotalCount;
+
+            if (missedShare >= threshold)
+                insights.Add(new AttendanceInsight
+                {
+                    Text = $"{DayNames[day.DayOfWeek]} пары",
+                    Percentage = missedShare
+                });
+        }
+
+        return insights;
+    }
+    
+    private static readonly Dictionary<DayOfWeek, string> DayNames = new()
+    {
+        [DayOfWeek.Monday] = "понедельник",
+        [DayOfWeek.Tuesday] = "вторник",
+        [DayOfWeek.Wednesday] = "среда",
+        [DayOfWeek.Thursday] = "четверг",
+        [DayOfWeek.Friday] = "пятница",
+        [DayOfWeek.Saturday] = "суббота",
+        [DayOfWeek.Sunday] = "воскресенье"
+    };
 }
