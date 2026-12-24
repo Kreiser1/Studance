@@ -145,6 +145,7 @@
 					<ItemsControl.ItemTemplate>
 						<DataTemplate>
 							<Border
+								x:Name="DayCell"
 								BorderBrush="#E5E8EC"
 								BorderThickness="0,0,1,1"
 								Padding="8,6,6,6">
@@ -171,52 +172,53 @@
 
 									</Border>
 
-									<StackPanel
+                                    <TextBlock x:Name="MissedLessonsText"
+									   Grid.Row="0"
+									   HorizontalAlignment="Right"
+									   VerticalAlignment="Center"
+									   FontSize="16"
+									   FontWeight="SemiBold"
+									   Foreground="#515962"
+									   Margin="0,0,6,0"
+									   ToolTip="Пропущено пар / всего проведено пар">
+                                        <TextBlock.Text>
+                                            <MultiBinding StringFormat="{}{0}/{1}">
+                                                <Binding Path="MissedLessons"/>
+                                                <Binding Path="TotalLessons"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
+
+                                    <StackPanel
 										x:Name="StatisticsPanel"
 										Grid.Row="1"
 										HorizontalAlignment="Left"
 										VerticalAlignment="Top"
 										Margin="0,6,0,0">
 
-										<StackPanel.Resources>
-											<Style TargetType="Border">
-												<Setter Property="CornerRadius" Value="3" />
-												<Setter Property="Padding" Value="4,1" />
-												<Setter Property="Margin" Value="0,1" />
-												<Setter Property="HorizontalAlignment" Value="Left" />
-											</Style>
+                                        <StackPanel.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="3" />
+                                                <Setter Property="Padding" Value="4,1" />
+                                                <Setter Property="Margin" Value="0,1" />
+                                                <Setter Property="HorizontalAlignment" Value="Left" />
+                                            </Style>
 
-											<Style TargetType="TextBlock">
-												<Setter Property="FontSize" Value="14" />
-												<Setter Property="TextWrapping" Value="Wrap" />
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="FontSize" Value="14" />
+                                                <Setter Property="TextWrapping" Value="Wrap" />
 
-												<Style.Triggers>
-													<DataTrigger
+                                                <Style.Triggers>
+                                                    <DataTrigger
 														Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
 														Value="Maximized">
 
-														<Setter Property="FontSize" Value="16" />
+                                                        <Setter Property="FontSize" Value="16" />
 
-													</DataTrigger>
-												</Style.Triggers>
-											</Style>
-										</StackPanel.Resources>
-
-                                        <TextBlock
-											FontSize="18"
-											FontWeight="SemiBold"
-											Foreground="#20242B"
-											Margin="4,0,0,5"
-											ToolTip="Пропущено пар / всего проведено пар">
-
-                                            <TextBlock.Text>
-                                                <MultiBinding StringFormat="{}{0}/{1}">
-                                                    <Binding Path="MissedLessons" />
-                                                    <Binding Path="TotalLessons" />
-                                                </MultiBinding>
-                                            </TextBlock.Text>
-
-                                        </TextBlock>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Resources>
 
                                         <Border Background="#E5F1FC">
 											<TextBlock Foreground="#2267A5">
@@ -252,6 +254,13 @@
 							</Border>
 
 							<DataTemplate.Triggers>
+								<DataTrigger Binding="{Binding HasAbsences}" Value="True">
+									<Setter
+										TargetName="DayCell"
+										Property="Background"
+										Value="#FFF0F0" />
+								</DataTrigger>
+
 								<DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
 									<Setter TargetName="DayNumber" Property="Foreground" Value="#A1A8B2" />
 								</DataTrigger>
@@ -262,12 +271,17 @@
 									<Setter TargetName="DayNumber" Property="FontWeight" Value="SemiBold" />
 								</DataTrigger>
 
-                                <DataTrigger Binding="{Binding MissedLessons}" Value="{x:Null}">
-                                    <Setter
+								<DataTrigger Binding="{Binding MissedLessons}" Value="{x:Null}">
+									<Setter
 										TargetName="StatisticsPanel"
 										Property="Visibility"
 										Value="Hidden" />
-								</DataTrigger>
+
+                                    <Setter
+                                        TargetName="MissedLessonsText"
+										Property="Visibility"
+										Value="Hidden"/>
+                                </DataTrigger>
 
 								<DataTrigger Binding="{Binding ExcusedAbsences}" Value="{x:Null}">
 									<Setter TargetName="ExcusedPanel" Property="Visibility" Value="Collapsed" />

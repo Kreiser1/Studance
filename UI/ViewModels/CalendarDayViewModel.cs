@@ -22,5 +22,7 @@
                 return (ExcusedAbsences ?? 0) + (UnexcusedAbsences ?? 0);
             }
         }
+
+        public bool HasAbsences => MissedLessons is > 0;
     }
 }
