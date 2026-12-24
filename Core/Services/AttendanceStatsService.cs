@@ -153,15 +153,15 @@ public partial class AttendanceStatsService(StudentService studentService)
 
         if (missedRecords.Count == 0)
             return insights;
-
+// по ТЗ так
         int morningMissed = missedRecords.Count(r => r.IsMorning);
-        double morningShare = (double)morningMissed / missedRecords.Count;
+        double morningShareOfMissed = (double)morningMissed / missedRecords.Count;
 
-        if (morningShare >= threshold)
+        if (morningShareOfMissed >= threshold)
             insights.Add(new AttendanceInsight
             {
                 Text = "утренние пары",
-                Percentage = morningShare
+                Percentage = morningShareOfMissed
             });
 
         foreach (DayOfWeekMissedShare day in GetMissedShareByDayOfWeek(records))
