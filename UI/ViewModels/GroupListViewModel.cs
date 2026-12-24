@@ -113,6 +113,18 @@
             }
         }
 
+        public StudentStatisticsViewModel CreateStudentStatistics(StudentRowViewModel student)
+        {
+            if (report == null || string.IsNullOrWhiteSpace(SelectedGroup))
+                throw new InvalidOperationException("Группа не выбрана.");
+
+            StudentService studentService = new StudentService(new LoadedReportSource(report));
+
+            AttendanceStatsService statsService = new AttendanceStatsService(studentService);
+
+            return new StudentStatisticsViewModel(student, SelectedGroup, reports, statsService);
+        }
+
         private sealed class LoadedReportSource : IAttendanceDataSource
         {
             private readonly AttendanceReport report;
