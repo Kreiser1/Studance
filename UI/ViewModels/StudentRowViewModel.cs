@@ -5,10 +5,24 @@
     public class StudentRowViewModel
     {
         public required Student Student { get; set; }
-        public required StudentStats Statistics { get; set; }
+
+        public StudentStats? Statistics { get; set; }
+        public StudentPeriodStats? PeriodStatistics { get; set; }
+
         public string FullName => $"{Student.LastName} {Student.FirstName} {Student.MiddleName}".Trim();
+
         public string Email => Student.Email;
-        public string AttendanceText => $"{Statistics.Attendances}/{Statistics.CompletedLessons}";
-        public int UnexcusedAbsences => Statistics.UnexcusedAbsences;
+
+        public string AttendanceText => $"{Statistics?.Attendances}/{Statistics?.CompletedLessons}";
+
+        public int UnexcusedAbsences => Statistics?.UnexcusedAbsences ?? 0;
+
+        public string PeriodRatio => $"{PeriodStatistics?.PeriodAbsences}/{PeriodStatistics?.PeriodLessons}";
+
+        public string PeriodAttendances => $"{PeriodStatistics?.Attendances:+0;-0;0}";
+
+        public string PeriodAbsences => $"{PeriodStatistics?.UnexcusedAbsences:+0;-0;0}";
+
+        public string PeriodOnline => $"{PeriodStatistics?.OnlineAttendances:+0;-0;0}";
     }
 }
