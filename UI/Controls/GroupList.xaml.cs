@@ -119,7 +119,7 @@ namespace Studance.UI.Controls
 
                 LoadStatusTextBlock.Text = "Загрузка данных...";
 
-                var dataSources = dialog.FileNames.Select(fileName => new AttendanceDataSource(fileName))
+                List<AttendanceDataSource> dataSources = dialog.FileNames.Select(fileName => new AttendanceDataSource(fileName))
                     .ToList();
 
                 await viewModel.LoadGroupsAsync(dataSources);
