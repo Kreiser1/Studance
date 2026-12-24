@@ -141,4 +141,50 @@ public partial class AttendanceStatsService(StudentService studentService)
 
         return result;
     }
+    
+    public List<AttendanceInsight> BuildInsights(
+        IReadOnlyList<MissedDayRecord> records,
+        double threshold = 0.5)
+    {
+        List<AttendanceInsight> insights = new List<AttendanceInsight>();
+        List<MissedDayRecord> missedRecords = records
+            .Where(r => r.IsMissed)
+            .ToList();
+
+        if (missedRecords.Count == 0)
+            return insights;
+// по ТЗ так
+        int morningMissed = missedRecords.Count(r => r.IsMorning);
+        double morningShareOfMissed = (double)morningMissed / missedRecords.Count;
+
+        if (morningShareOfMissed >= threshold)
+            insights.Add(new AttendanceInsight
+            {
+                Text = "утренние пары",
+                Percentage = morningShareOfMissed
+            });
+
+        foreach (DayOfWeekMissedShare day in GetMissedShareByDayOfWeek(records))
+        {
+            if (day.Share >= threshold)
+                insights.Add(new AttendanceInsight
+                {
+                    Text = $"{DayNames[day.DayOfWeek]} пары",
+                    Percentage = day.Share
+                });
+        }
+
+        return insights;
+    }
+    
+    private static readonly Dictionary<DayOfWeek, string> DayNames = new()
+    {
+        [DayOfWeek.Monday] = "понедельничные",
+        [DayOfWeek.Tuesday] = "вторничные",
+        [DayOfWeek.Wednesday] = "средовые",
+        [DayOfWeek.Thursday] = "четверговые",
+        [DayOfWeek.Friday] = "пятничные",
+        [DayOfWeek.Saturday] = "субботние",
+        [DayOfWeek.Sunday] = "воскресные"
+    };
 }
