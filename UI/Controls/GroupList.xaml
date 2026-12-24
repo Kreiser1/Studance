@@ -6,8 +6,8 @@
 			 xmlns:local="clr-namespace:Studance.UI.Controls"
 			 mc:Ignorable="d"
 			 d:DesignHeight="600" d:DesignWidth="1000">
-    <Grid MaxWidth="1300">
-        <Grid.RowDefinitions>
+	<Grid MaxWidth="1300">
+		<Grid.RowDefinitions>
 			<RowDefinition Height="Auto" />
 			<RowDefinition Height="*" />
 		</Grid.RowDefinitions>
@@ -29,6 +29,7 @@
 			<Grid>
 				<Grid.RowDefinitions>
 					<RowDefinition Height="70" />
+					<RowDefinition Height="Auto" />
 					<RowDefinition Height="*" />
 					<RowDefinition Height="45" />
 				</Grid.RowDefinitions>
@@ -85,9 +86,81 @@
 						Margin="24,0,0,0" />
 				</Grid>
 
+				<StackPanel
+					x:Name="StatisticsPanel"
+					Grid.Row="1"
+					Orientation="Horizontal"
+					Margin="22,0,22,18"
+					Visibility="Collapsed"
+					IsEnabled="{Binding IsEnabled, ElementName=LoadExcelButton}">
+
+					<TextBlock
+						Text="Статистика"
+						Foreground="#545F70"
+						VerticalAlignment="Center"
+						Margin="0,0,12,0" />
+
+					<ComboBox
+						x:Name="StatisticsModeComboBox"
+						Width="160"
+						Height="34"
+						FontSize="14"
+						SelectedIndex="0"
+						VerticalContentAlignment="Center"
+						Loaded="GroupComboBox_Loaded"
+						SelectionChanged="StatisticsModeComboBox_SelectionChanged">
+
+						<ComboBoxItem Content="Общая" />
+						<ComboBoxItem Content="За период" />
+
+					</ComboBox>
+
+					<StackPanel
+						x:Name="PeriodPanel"
+						Orientation="Horizontal"
+						Visibility="Collapsed">
+
+						<TextBlock
+							Text="С"
+							Foreground="#545F70"
+							VerticalAlignment="Center"
+							Margin="24,0,12,0" />
+
+						<ComboBox
+							x:Name="StartDateComboBox"
+							Width="145"
+							Height="34"
+							FontSize="14"
+							VerticalContentAlignment="Center"
+							ItemsSource="{Binding ReportDates}"
+							ItemStringFormat="{}{0:dd.MM.yyyy}"
+                            SelectionChanged="PeriodDateComboBox_SelectionChanged"
+							Loaded="GroupComboBox_Loaded" />
+
+						<TextBlock
+							Text="По"
+							Foreground="#545F70"
+							VerticalAlignment="Center"
+							Margin="24,0,12,0" />
+
+						<ComboBox
+							x:Name="EndDateComboBox"
+							Width="145"
+							Height="34"
+							FontSize="14"
+							VerticalContentAlignment="Center"
+							ItemsSource="{Binding ReportDates}"
+							ItemStringFormat="{}{0:dd.MM.yyyy}"
+                            SelectionChanged="PeriodDateComboBox_SelectionChanged"
+							Loaded="GroupComboBox_Loaded" />
+
+					</StackPanel>
+
+				</StackPanel>
+
 				<DataGrid
 					x:Name="StudentsGrid"
-					Grid.Row="1"
+					Grid.Row="2"
 					ItemsSource="{Binding Students}"
 					AutoGenerateColumns="False"
 					IsReadOnly="True"
@@ -113,21 +186,22 @@
 							<Setter Property="Background" Value="#F7F8FA" />
 							<Setter Property="Foreground" Value="#545F70" />
 							<Setter Property="FontWeight" Value="SemiBold" />
-							<Setter Property="Padding" Value="22,0" />
-							<Setter Property="BorderBrush" Value="#DFE3E8" />
+                            <Setter Property="Padding" Value="8,0" />
+                            <Setter Property="BorderBrush" Value="#DFE3E8" />
 							<Setter Property="BorderThickness" Value="0,1" />
 							<Setter Property="VerticalContentAlignment" Value="Center" />
-                            <Setter Property="HorizontalContentAlignment" Value="Center" />
+							<Setter Property="HorizontalContentAlignment" Value="Center" />
 
-                            <Style.Triggers>
-                                <DataTrigger
+							<Style.Triggers>
+								<DataTrigger
 									Binding="{Binding Column.DisplayIndex, RelativeSource={RelativeSource Self}}"
 									Value="0">
 
-                                    <Setter Property="HorizontalContentAlignment" Value="Left" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
+									<Setter Property="HorizontalContentAlignment" Value="Left" />
+                                    <Setter Property="Padding" Value="22,0" />
+								</DataTrigger>
+							</Style.Triggers>
+						</Style>
 					</DataGrid.ColumnHeaderStyle>
 
 					<DataGrid.RowStyle>
@@ -200,47 +274,95 @@
 							<Setter Property="TextTrimming" Value="CharacterEllipsis" />
 						</Style>
 
-                        <Style x:Key="StatisticsBadgeStyle" TargetType="Border">
-                            <Setter Property="CornerRadius" Value="4" />
-                            <Setter Property="Padding" Value="8,3" />
-                            <Setter Property="HorizontalAlignment" Value="Center" />
-                            <Setter Property="VerticalAlignment" Value="Center" />
-                        </Style>
-                    </DataGrid.Resources>
+						<Style x:Key="StatisticsBadgeStyle" TargetType="Border">
+							<Setter Property="CornerRadius" Value="4" />
+							<Setter Property="Padding" Value="8,3" />
+							<Setter Property="HorizontalAlignment" Value="Center" />
+							<Setter Property="VerticalAlignment" Value="Center" />
+						</Style>
+					</DataGrid.Resources>
 
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn
+					<DataGrid.Columns>
+						<DataGridTemplateColumn
 							Header="Студент"
 							Width="2*"
 							SortMemberPath="FullName">
 
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate>
+									<StackPanel VerticalAlignment="Center">
+										<TextBlock
 											Text="{Binding FullName}"
 											Style="{StaticResource CellTextStyle}"
 											FontSize="16"
 											Foreground="#20242B"
 											ToolTip="{Binding FullName}" />
 
-                                        <TextBlock
+										<TextBlock
 											Text="{Binding Email}"
 											Style="{StaticResource CellTextStyle}"
 											FontSize="13"
 											Foreground="#707986"
 											Margin="22,3,22,0"
 											ToolTip="{Binding Email}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+									</StackPanel>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
 
-                        <DataGridTemplateColumn
+						<DataGridTemplateColumn
+                            x:Name="AttendanceColumn"
 							Header="Посещено"
 							Width="*"
-                            MinWidth="150"
+							MinWidth="150"
 							SortMemberPath="Statistics.Attendances">
+
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate>
+									<Border
+										Style="{StaticResource StatisticsBadgeStyle}"
+										Background="#E5F1FC">
+
+										<TextBlock
+											Text="{Binding AttendanceText}"
+											FontSize="16"
+											Foreground="#2267A5" />
+
+									</Border>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+
+						<DataGridTemplateColumn
+                            x:Name="AbsencesColumn"
+							Header="Без причины"
+							Width="*"
+							MinWidth="170"
+							SortMemberPath="UnexcusedAbsences">
+
+							<DataGridTemplateColumn.CellTemplate>
+								<DataTemplate>
+									<Border
+										Style="{StaticResource StatisticsBadgeStyle}"
+										Background="#FDEBEC">
+
+										<TextBlock
+											Text="{Binding UnexcusedAbsences}"
+											FontSize="16"
+											Foreground="#B63636" />
+
+									</Border>
+								</DataTemplate>
+							</DataGridTemplateColumn.CellTemplate>
+						</DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn
+							x:Name="PeriodRatioColumn"
+							Header="Пропуски / пары"
+							Width="*"
+							MinWidth="145"
+							Visibility="Collapsed"
+							SortMemberPath="PeriodStatistics.PeriodAbsences">
 
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -249,7 +371,7 @@
 										Background="#E5F1FC">
 
                                         <TextBlock
-											Text="{Binding AttendanceText}"
+											Text="{Binding PeriodRatio}"
 											FontSize="16"
 											Foreground="#2267A5" />
 
@@ -259,10 +381,36 @@
                         </DataGridTemplateColumn>
 
                         <DataGridTemplateColumn
+							x:Name="PeriodAttendanceColumn"
+							Header="Посещения"
+							Width="*"
+							MinWidth="115"
+							Visibility="Collapsed"
+							SortMemberPath="PeriodStatistics.Attendances">
+
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border
+										Style="{StaticResource StatisticsBadgeStyle}"
+										Background="#E6F4EA">
+
+                                        <TextBlock
+											Text="{Binding PeriodAttendances}"
+											FontSize="16"
+											Foreground="#287D45" />
+
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn
+							x:Name="PeriodAbsencesColumn"
 							Header="Без причины"
 							Width="*"
-                            MinWidth="170"
-							SortMemberPath="UnexcusedAbsences">
+							MinWidth="120"
+							Visibility="Collapsed"
+							SortMemberPath="PeriodStatistics.UnexcusedAbsences">
 
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -271,7 +419,7 @@
 										Background="#FDEBEC">
 
                                         <TextBlock
-											Text="{Binding UnexcusedAbsences}"
+											Text="{Binding PeriodAbsences}"
 											FontSize="16"
 											Foreground="#B63636" />
 
@@ -279,12 +427,36 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
+
+                        <DataGridTemplateColumn
+							x:Name="PeriodOnlineColumn"
+							Header="Онлайн"
+							Width="*"
+							MinWidth="90"
+							Visibility="Collapsed"
+							SortMemberPath="PeriodStatistics.OnlineAttendances">
+
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border
+										Style="{StaticResource StatisticsBadgeStyle}"
+										Background="#FFF4D9">
+
+                                        <TextBlock
+											Text="{Binding PeriodOnline}"
+											FontSize="16"
+											Foreground="#946200" />
+
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
 
-                </DataGrid>
+				</DataGrid>
 
 				<Border
-					Grid.Row="2"
+					Grid.Row="3"
 					BorderBrush="#DFE3E8"
 					BorderThickness="0,1,0,0">
 
