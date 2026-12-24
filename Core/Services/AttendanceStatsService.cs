@@ -73,13 +73,14 @@ public partial class AttendanceStatsService(StudentService studentService)
             UnmarkedLessons = disciplines.Sum(d => d.UnmarkedLessons)
         };
     }
-    
+
     public async Task<List<MissedRatio>> GetMissedRatiosAsync(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new ArgumentException("Email не указан.");
 
-        IReadOnlyList<AttendanceSnapshot> table = await dataSource.GetAllAsync();
+        AttendanceReport report = await studentService.GetReportAsync();
+        IReadOnlyList<AttendanceSnapshot> table = report.Snapshots;
 
         List<AttendanceSnapshot> studentRecords = table
             .Where(r => r.StudentEmail.Equals(email))
@@ -107,6 +108,7 @@ public partial class AttendanceStatsService(StudentService studentService)
         }
 
         return result;
+    }
 
     public List<StudentStats> GetByGroup(AttendanceReport report, string group)
     {

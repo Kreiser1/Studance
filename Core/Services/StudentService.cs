@@ -5,6 +5,11 @@ namespace Studance.Core.Services;
 
 public class StudentService(IAttendanceDataSource dataSource)
 {
+    internal Task<AttendanceReport> GetReportAsync()
+    {
+        return dataSource.GetAsync();
+    }
+
     public async Task<List<Student>> GetStudentsByGroupAsync(string group)
     {
         if (string.IsNullOrWhiteSpace(group))
