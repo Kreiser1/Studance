@@ -74,42 +74,6 @@ public partial class AttendanceStatsService(StudentService studentService)
         };
     }
 
-    public async Task<List<MissedRatio>> GetMissedRatiosAsync(string email)
-    {
-        if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("Email не указан.");
-
-        AttendanceReport report = await studentService.GetReportAsync();
-        IReadOnlyList<AttendanceSnapshot> table = report.Snapshots;
-
-        List<AttendanceSnapshot> studentRecords = table
-            .Where(r => r.StudentEmail.Equals(email))
-            .ToList();
-
-        List<MissedRatio> result = new List<MissedRatio>();
-
-        foreach (IGrouping<string, AttendanceSnapshot> group in studentRecords.GroupBy(r => r.DisciplineCode))
-        {
-            AttendanceSnapshot first = group.First();
-
-            int missed = group.Sum(r =>
-                r.UnexcusedAbsences + r.ExcusedAbsences
-                                    + r.SickAbsences + r.IndividualStudyPlanAbsences);
-
-            int total = group.Sum(r => r.CompletedLessonsGroup);
-
-            result.Add(new MissedRatio
-            {
-                StudentEmail = email,
-                DisciplineCode = first.DisciplineCode,
-                Missed = missed,
-                Total = total
-            });
-        }
-
-        return result;
-    }
-
     public List<StudentStats> GetByGroup(AttendanceReport report, string group)
     {
         List<string> emailsStudentFromGroup = studentService
@@ -151,5 +115,30 @@ public partial class AttendanceStatsService(StudentService studentService)
         }
 
         return GetByStudent(report, email, group);
+    }
+    
+    public List<DayOfWeekMissedShare> GetMissedShareByDayOfWeek(IReadOnlyList<MissedDayRecord> records)
+    {
+        if (records == null || records.Count == 0)
+            return new List<DayOfWeekMissedShare>();
+
+        List<DayOfWeekMissedShare> result = records
+            .GroupBy(r => r.Date.DayOfWeek)
+            .Select(group =>
+            {
+                int missed = group.Count(r => r.IsMissed);
+                int total = group.Count();
+
+                return new DayOfWeekMissedShare
+                {
+                    DayOfWeek = group.Key,
+                    MissedCount = missed,
+                    TotalCount = total
+                };
+            })
+            .OrderBy(x => (int)x.DayOfWeek)
+            .ToList();
+
+        return result;
     }
 }
