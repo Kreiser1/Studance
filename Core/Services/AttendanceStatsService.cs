@@ -158,20 +158,19 @@ public partial class AttendanceStatsService(StudentService studentService)
         double morningShare = (double)morningMissed / missedRecords.Count;
 
         if (morningShare >= threshold)
-            insights.Add(new AttendanceInsight { Text = "утренние пары", Percentage = morningShare });
+            insights.Add(new AttendanceInsight
+            {
+                Text = "утренние пары",
+                Percentage = morningShare
+            });
 
         foreach (DayOfWeekMissedShare day in GetMissedShareByDayOfWeek(records))
         {
-            if (day.TotalCount == 0)
-                continue;
-
-            double missedShare = (double)day.MissedCount / day.TotalCount;
-
-            if (missedShare >= threshold)
+            if (day.Share >= threshold)
                 insights.Add(new AttendanceInsight
                 {
                     Text = $"{DayNames[day.DayOfWeek]} пары",
-                    Percentage = missedShare
+                    Percentage = day.Share
                 });
         }
 
@@ -180,12 +179,12 @@ public partial class AttendanceStatsService(StudentService studentService)
     
     private static readonly Dictionary<DayOfWeek, string> DayNames = new()
     {
-        [DayOfWeek.Monday] = "понедельник",
-        [DayOfWeek.Tuesday] = "вторник",
-        [DayOfWeek.Wednesday] = "среда",
-        [DayOfWeek.Thursday] = "четверг",
-        [DayOfWeek.Friday] = "пятница",
-        [DayOfWeek.Saturday] = "суббота",
-        [DayOfWeek.Sunday] = "воскресенье"
+        [DayOfWeek.Monday] = "понедельничные",
+        [DayOfWeek.Tuesday] = "вторничные",
+        [DayOfWeek.Wednesday] = "средовые",
+        [DayOfWeek.Thursday] = "четверговые",
+        [DayOfWeek.Friday] = "пятничные",
+        [DayOfWeek.Saturday] = "субботние",
+        [DayOfWeek.Sunday] = "воскресные"
     };
 }
