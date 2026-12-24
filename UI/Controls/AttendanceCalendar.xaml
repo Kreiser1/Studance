@@ -175,7 +175,7 @@
 										x:Name="StatisticsPanel"
 										Grid.Row="1"
 										HorizontalAlignment="Left"
-										VerticalAlignment="Bottom"
+										VerticalAlignment="Top"
 										Margin="0,6,0,0">
 
 										<StackPanel.Resources>
@@ -202,7 +202,23 @@
 											</Style>
 										</StackPanel.Resources>
 
-										<Border Background="#E5F1FC">
+                                        <TextBlock
+											FontSize="18"
+											FontWeight="SemiBold"
+											Foreground="#20242B"
+											Margin="4,0,0,5"
+											ToolTip="Пропущено пар / всего проведено пар">
+
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="{}{0}/{1}">
+                                                    <Binding Path="MissedLessons" />
+                                                    <Binding Path="TotalLessons" />
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+
+                                        </TextBlock>
+
+                                        <Border Background="#E5F1FC">
 											<TextBlock Foreground="#2267A5">
 												<TextBlock.Text>
 													<MultiBinding StringFormat="Был: {0}/{1}">
@@ -246,8 +262,8 @@
 									<Setter TargetName="DayNumber" Property="FontWeight" Value="SemiBold" />
 								</DataTrigger>
 
-								<DataTrigger Binding="{Binding TotalLessons}" Value="{x:Null}">
-									<Setter
+                                <DataTrigger Binding="{Binding MissedLessons}" Value="{x:Null}">
+                                    <Setter
 										TargetName="StatisticsPanel"
 										Property="Visibility"
 										Value="Hidden" />
