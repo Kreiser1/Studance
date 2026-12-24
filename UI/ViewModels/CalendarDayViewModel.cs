@@ -11,5 +11,16 @@
 		public int? ExcusedAbsences { get; set; }
 		public int? UnexcusedAbsences { get; set; }
 		public int? UnmarkedLessons { get; set; }
-	}
+
+        public int? MissedLessons
+        {
+            get
+            {
+                if (TotalLessons == null || TotalLessons == 0)
+                    return null;
+
+                return (ExcusedAbsences ?? 0) + (UnexcusedAbsences ?? 0);
+            }
+        }
+    }
 }
